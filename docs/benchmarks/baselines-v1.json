@@ -1,0 +1,360 @@
+{
+  "registry_schema_version": 1,
+  "baselines": [
+    {
+      "baseline_id": "row-association-example-v1",
+      "artifact_kind": "saved_tsv",
+      "source_commit": "cedb3969e02c92c53585626b121a2d4f0dbfc328",
+      "data_revision": "cedb3969e02c92c53585626b121a2d4f0dbfc328",
+      "asset": {
+        "origin": "repository",
+        "path": "examples/image-to-row/report.tsv",
+        "files": {
+          "examples/image-to-row/coordinates.json": "064a4720129c59dbd439a6fe2977c9fc3e9e913b2c72373793fb622a9032d426",
+          "examples/visible.json": "a4ebeaff7fc702284b37deef64838d998c34380967da0fd521cdf2284eca5f86",
+          "examples/image-to-row/swapped.json": "52407088e01294d6612def0a6e8c2765bae825fb6f9bf33c3452c3cd3c84c034",
+          "examples/report.jpg": "fd81b1f272cec424ab9ee52b1de9913378a47f7250618858d2172cbb11fcd678"
+        }
+      },
+      "sha256": "1fbc047fcabc14eca468b22e26a259a340553611ccfb51e6bca6db02b9e01b73",
+      "scorer": {
+        "name": "row_associations_v1",
+        "files": {
+          "scripts/score_row_associations.py": "5d5da4f2c293d5e0626d0558dc955f50d46040a435c5af825c185fb0be231666",
+          "scripts/extract_ocr_rows.py": "07006fb74bd5da374c6fe87977b49ede7bf70cbe6328e7efb93f141259933b83",
+          "scripts/lib/ocr_rows.py": "bb44ec23db3d6d3fe67064ff6141edfcd29eb013a5319b53cee3a4f825e838f9"
+        }
+      },
+      "expected": {
+        "saved_tsv": {
+          "report_id": "RPT_000000",
+          "space": "image-pixels",
+          "expected_rows": 17,
+          "submitted_predictions": 17,
+          "association": {
+            "matched_rows": 17,
+            "missing_rows": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "association_and_exact_value": {
+            "matched_rows": 12,
+            "missing_rows": 5,
+            "precision": 0.7058823529411765,
+            "recall": 0.7058823529411765
+          },
+          "prediction_geometry": {
+            "same_row": 17,
+            "different_row": 0,
+            "outside_target_cell": 0,
+            "outside_page": 0,
+            "unknown_page": 0
+          },
+          "wrong_row_offsets": {},
+          "duplicate_test_anchor_predictions": 0,
+          "rows_without_test_anchor": 0,
+          "exact_text_at_value_cell": 12,
+          "exact_text_for_test_row": 12
+        },
+        "swapped_control": {
+          "report_id": "RPT_000000",
+          "space": "image-pixels",
+          "expected_rows": 17,
+          "submitted_predictions": 2,
+          "association": {
+            "matched_rows": 0,
+            "missing_rows": 17,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          "association_and_exact_value": {
+            "matched_rows": 0,
+            "missing_rows": 17,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          "prediction_geometry": {
+            "same_row": 0,
+            "different_row": 2,
+            "outside_target_cell": 0,
+            "outside_page": 0,
+            "unknown_page": 0
+          },
+          "wrong_row_offsets": {
+            "-1": 1,
+            "1": 1
+          },
+          "duplicate_test_anchor_predictions": 0,
+          "rows_without_test_anchor": 15,
+          "exact_text_at_value_cell": 2,
+          "exact_text_for_test_row": 0
+        },
+        "review": []
+      },
+      "runtime": {
+        "replay": "Python 3.11+ standard library",
+        "saved_tsv_producer": "Tesseract 5.5.2; spa+eng; psm 6"
+      },
+      "reproduction_mode": "score_replay",
+      "known_errata": []
+    },
+    {
+      "baseline_id": "ocr-punctuation-v1",
+      "artifact_kind": "zip",
+      "source_commit": "e7e535a1aacc8a9adcef484dcb2e4592892c8f70",
+      "data_revision": "9661d72f3b6163ad883699d02d225c565e04f587",
+      "asset": {
+        "origin": "caller",
+        "name": "benchmark.zip",
+        "url": "https://huggingface.co/datasets/AdrianPerez3/medextract-synthetic-lab-reports-starter/resolve/9661d72f3b6163ad883699d02d225c565e04f587/benchmarks/ocr-punctuation-v1/benchmark.zip",
+        "inventory_sha256": "95e2e2b6d4fb334dbec3d16c3b35ab741472dd75e12115a149b412bc435e6b05",
+        "payloads": 287
+      },
+      "sha256": "8935c48385e80db321e9151995193408c8d71e4ada9b4653c7c88bf022c83f47",
+      "scorer": {
+        "name": "ocr_punctuation_v1",
+        "files": {
+          "scripts/score_row_associations.py": "5d5da4f2c293d5e0626d0558dc955f50d46040a435c5af825c185fb0be231666",
+          "scripts/score_ocr_benchmark.py": "91b12da187e8e45c5f6e7ac96d111b9e7f6ace14243517cb84366195b572e63e"
+        }
+      },
+      "expected": {
+        "reports": 80,
+        "pages": 112,
+        "expected_rows": 624,
+        "manifest_sha256": "d01c9785b425f8667315d506dc69ac93cd9e5e1558499c90c0c0de726464e7e1",
+        "terminology_errata_rows": 23,
+        "published": {
+          "docs/benchmarks/ocr-punctuation-results.json": "b7fd0d5907d4b7afce6db2c5ccce8b89a764d18c625f56e40aeff4e583e07c93"
+        }
+      },
+      "runtime": {
+        "replay": "Python 3.11+ standard library",
+        "original_runtime_record": "provenance.json"
+      },
+      "reproduction_mode": "score_replay",
+      "known_errata": [
+        {
+          "loinc": "11556-8",
+          "unit": "%",
+          "affected_rows": 23,
+          "ledger": "errata.jsonl",
+          "scope": "The code denotes oxygen partial pressure. Keep these printed rows in OCR scores and exclude them from terminology matching."
+        }
+      ]
+    },
+    {
+      "baseline_id": "paired-photocopy-v1",
+      "artifact_kind": "zip",
+      "source_commit": "f892a21aaebb89e783c3084afd7f28088bc4e03e",
+      "data_revision": "f892a21aaebb89e783c3084afd7f28088bc4e03e",
+      "asset": {
+        "origin": "repository",
+        "path": "docs/benchmarks/paired-photocopy-replay.zip",
+        "inventory_sha256": "58ab932086d36077fe4a9ba650f0288edc5046e10ff3d4ea7fbc3ac746c6c881",
+        "payloads": 134
+      },
+      "sha256": "c83300a798e3096b5e8c383f01c72fba7af5f44ad3ae9f69407f82967b1cc83b",
+      "scorer": {
+        "name": "paired_ocr_v1",
+        "files": {
+          "scripts/score_row_associations.py": "5d5da4f2c293d5e0626d0558dc955f50d46040a435c5af825c185fb0be231666",
+          "scripts/score_ocr_benchmark.py": "91b12da187e8e45c5f6e7ac96d111b9e7f6ace14243517cb84366195b572e63e",
+          "scripts/score_paired_ocr.py": "b9c8804c9ebdbc9cd63c10d4438986900895132f09b24a7a9369fbb3c439e8fe"
+        }
+      },
+      "expected": {
+        "report_pairs": 40,
+        "paired_rows": 280,
+        "manifest_sha256": "32c2a4d2ea9abb9cd571cf97f0f965a6dc9c3442fc79977caa6ce122b15b4993",
+        "published": {
+          "docs/benchmarks/paired-photocopy-results.json": "8d91e1ee42e3c220e6e8df8a9a81a51e3caaaec52c13daa4760929ac53beec31"
+        }
+      },
+      "runtime": {
+        "replay": "Python 3.11+ standard library",
+        "original_runtime_record": "model-settings.json"
+      },
+      "reproduction_mode": "score_replay",
+      "known_errata": []
+    },
+    {
+      "baseline_id": "quickstart-v2",
+      "artifact_kind": "dataset_manifest",
+      "source_commit": "cedb3969e02c92c53585626b121a2d4f0dbfc328",
+      "data_revision": "schema-v2-simulation-revision-4",
+      "asset": {
+        "origin": "regenerated_local",
+        "name": "reports.jsonl",
+        "recipe": [
+          "python",
+          "generate_complete_synthetic.py",
+          "--count",
+          "16",
+          "--seed",
+          "42",
+          "--workers",
+          "2",
+          "--coordinates",
+          "--tiers",
+          "1,0,0,0,0",
+          "--format",
+          "both",
+          "--dpi",
+          "144",
+          "--output",
+          "RUN"
+        ]
+      },
+      "sha256": "09090cd12b1096f83aeae5459b91a02f5025c902c3b742c091bb251a2e12713d",
+      "scorer": {
+        "name": "native_dataset_validation_v2",
+        "source": "https://github.com/AdrianPerez3/medextract-lab-generator/blob/cedb3969e02c92c53585626b121a2d4f0dbfc328/scripts/validate_synthetic_dataset.py"
+      },
+      "expected": {
+        "reports": 16,
+        "pages": 16,
+        "jpeg_images": 16,
+        "rows": 291,
+        "unique_loinc_codes": 32
+      },
+      "runtime": {
+        "python": "3.11.9",
+        "loinc": "2.82",
+        "reportlab": "4.5.1",
+        "numpy": "2.4.6",
+        "opencv": "4.14.0",
+        "Pillow": "13.0.0",
+        "pypdfium2": "5.15.2",
+        "PDFium": "159.0.8149.0@sourcebuild-toolchained"
+      },
+      "reproduction_mode": "regeneration",
+      "known_errata": []
+    },
+    {
+      "baseline_id": "source-allowlist-cedb3969",
+      "artifact_kind": "checksum_manifest",
+      "source_commit": "cedb3969e02c92c53585626b121a2d4f0dbfc328",
+      "data_revision": "cedb3969e02c92c53585626b121a2d4f0dbfc328",
+      "asset": {
+        "origin": "pinned_reference",
+        "url": "https://github.com/AdrianPerez3/medextract-lab-generator/blob/cedb3969e02c92c53585626b121a2d4f0dbfc328/SHA256SUMS"
+      },
+      "sha256": "72876f06dd37c96bc0a241f2a02e1f8a8bbd279dfb676ede66c9526033ee1ce6",
+      "scorer": {
+        "name": "source_builder",
+        "source": "https://github.com/AdrianPerez3/medextract-lab-generator/blob/cedb3969e02c92c53585626b121a2d4f0dbfc328/standalone_release/build_source_release.py",
+        "source_sha256": "c3fbe054f6f7d675eb19195e776816cbe413cf9b0a8a6d9f65389abb486c210c"
+      },
+      "expected": {
+        "checksum_entries": 81,
+        "zip_member_count_including_sha256sums": 82
+      },
+      "runtime": {
+        "loinc": "2.82",
+        "recipe": "Run the pinned source builder with the official terminology release."
+      },
+      "reproduction_mode": "regeneration",
+      "known_errata": []
+    },
+    {
+      "baseline_id": "starter-v0.1.0",
+      "artifact_kind": "dataset_card",
+      "source_commit": "b9732757770a47052ba8d3b745a94a88e562db7e",
+      "data_revision": "89857f1c27ce39efac30c41d808d039e651f8126",
+      "asset": {
+        "origin": "pinned_reference",
+        "url": "https://huggingface.co/datasets/AdrianPerez3/medextract-synthetic-lab-reports-starter/blob/89857f1c27ce39efac30c41d808d039e651f8126/README.md"
+      },
+      "sha256": null,
+      "scorer": null,
+      "expected": {
+        "reports": 1000,
+        "pages": 1417,
+        "rows": 18329,
+        "unique_loinc_codes": 32
+      },
+      "runtime": {},
+      "reproduction_mode": "aggregate_only",
+      "known_errata": []
+    },
+    {
+      "baseline_id": "starter-v0.2.0",
+      "artifact_kind": "dataset_card",
+      "source_commit": "1385114425873da06a723ef99133f8eda8b9b74a",
+      "data_revision": "81da521d08425bd57922a1cf8bb17aa49d11b537",
+      "asset": {
+        "origin": "pinned_reference",
+        "card_revision": "2899dc087fafa4c3920b6db8882a087d19d7a92e",
+        "url": "https://huggingface.co/datasets/AdrianPerez3/medextract-synthetic-lab-reports-starter/blob/2899dc087fafa4c3920b6db8882a087d19d7a92e/README.md"
+      },
+      "sha256": null,
+      "scorer": null,
+      "expected": {
+        "reports": 1000,
+        "pages": 1015,
+        "rows": 18329,
+        "unique_loinc_codes": 32,
+        "partitions": {
+          "train": [
+            800,
+            813,
+            14624
+          ],
+          "validation": [
+            100,
+            101,
+            1895
+          ],
+          "test": [
+            100,
+            101,
+            1810
+          ]
+        },
+        "partition_count_order": [
+          "reports",
+          "pages",
+          "rows"
+        ]
+      },
+      "runtime": {},
+      "reproduction_mode": "aggregate_only",
+      "known_errata": []
+    },
+    {
+      "baseline_id": "historical-70000",
+      "artifact_kind": "published_aggregates",
+      "source_commit": "5acf2038b639b5e018af2c5e72856533cb82cb82",
+      "data_revision": null,
+      "asset": {
+        "origin": "pinned_reference",
+        "url": "https://github.com/AdrianPerez3/medextract-lab-generator/blob/5acf2038b639b5e018af2c5e72856533cb82cb82/docs/benchmark.md",
+        "commit_scope": "Aggregate publication; the generation commit was not recorded."
+      },
+      "sha256": "29f2c10d5c40dcccbe3ab02de98d3bf895279c563ff0fa3cb4dcad5af35ec7c8",
+      "scorer": null,
+      "expected": {
+        "reports": 70000,
+        "rows": 1295495,
+        "unique_loinc_codes": 1286,
+        "clean_pages": 87105,
+        "test_rows": 129465,
+        "repeated_training_tuples": 118511,
+        "name_grouped_matched_test_rows": 97729,
+        "name_grouped_macro_percent": 25.46,
+        "camera_word_matches": {
+          "clean": 891,
+          "degraded": 1,
+          "expected": 904
+        }
+      },
+      "runtime": {
+        "loinc": "2.83",
+        "camera_ocr": "Tesseract 5.5.2"
+      },
+      "reproduction_mode": "aggregate_only",
+      "known_errata": []
+    }
+  ]
+}

@@ -1,0 +1,2063 @@
+{
+  "policy_schema_version": 1,
+  "model_id": "coherent-adult-routine",
+  "model_revision": 1,
+  "status": "draft-unreviewed",
+  "scope": {
+    "population": "fictional adults in a synthetic routine outpatient setting",
+    "age_years": [
+      18,
+      79
+    ],
+    "sexes": [
+      "female",
+      "male"
+    ],
+    "age_bands": [
+      [
+        18,
+        39
+      ],
+      [
+        40,
+        59
+      ],
+      [
+        60,
+        79
+      ]
+    ],
+    "strata": "sex × age band; revision 1 models age only where the cited intervals partition by age",
+    "out_of_scope": [
+      {
+        "condition": "age below 18 years",
+        "reason": "pediatric intervals differ and are not sourced"
+      },
+      {
+        "condition": "age 80 years or older",
+        "reason": "not sourced in revision 1"
+      },
+      {
+        "condition": "pregnancy",
+        "reason": "physiological shifts are not modeled"
+      },
+      {
+        "condition": "hemoglobinopathy, transfusion or hematologic malignancy",
+        "reason": "specialty semantics are outside the routine pilot"
+      },
+      {
+        "condition": "inpatient critical care",
+        "reason": "the extreme ranges are not modeled"
+      }
+    ]
+  },
+  "panels": {
+    "cbc": [
+      "6690-2",
+      "789-8",
+      "718-7",
+      "787-2",
+      "4544-3",
+      "785-6",
+      "786-4",
+      "788-0",
+      "777-3",
+      "770-8",
+      "736-9",
+      "5905-5",
+      "713-8",
+      "706-2"
+    ],
+    "basic_chemistry": [
+      "2345-7",
+      "3094-0",
+      "2160-0",
+      "2951-2",
+      "2823-3",
+      "2075-0",
+      "2028-9",
+      "17861-6"
+    ],
+    "lipids": [
+      "2093-3",
+      "2085-9",
+      "2089-1",
+      "2571-8"
+    ]
+  },
+  "analytes": {
+    "6690-2": {
+      "name": "Leukocytes",
+      "panel": "cbc",
+      "unit": "10*3/uL",
+      "quantum": "0.01",
+      "role": "measured",
+      "support": [
+        "2.00",
+        "18.00"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "3.7",
+          "upper": "11.7",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "3.7",
+          "upper": "11.9",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "marginal": {
+        "family": "lognormal",
+        "central_95": [
+          {
+            "sex": "male",
+            "lower": "3.7",
+            "upper": "11.7"
+          },
+          {
+            "sex": "female",
+            "lower": "3.7",
+            "upper": "11.9"
+          }
+        ],
+        "basis": "cited interval (source pending verification) treated as the central 95% of the reference stratum",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": {
+          "female": "12.82",
+          "male": "7.96"
+        },
+        "cv_between_percent": "16.53",
+        "source": "coskun2018",
+        "verification": "table_text"
+      }
+    },
+    "789-8": {
+      "name": "Erythrocytes",
+      "panel": "cbc",
+      "unit": "10*6/uL",
+      "quantum": "0.01",
+      "role": "measured",
+      "support": [
+        "2.00",
+        "8.00"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "4.07",
+          "upper": "5.70",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "3.66",
+          "upper": "5.13",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "marginal": {
+        "family": "normal",
+        "central_95": [
+          {
+            "sex": "male",
+            "lower": "4.07",
+            "upper": "5.70"
+          },
+          {
+            "sex": "female",
+            "lower": "3.66",
+            "upper": "5.13"
+          }
+        ],
+        "basis": "cited interval (source pending verification) treated as the central 95% of the reference stratum",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "2.77",
+        "cv_between_percent": {
+          "female": "6.98",
+          "male": "5.58"
+        },
+        "source": "coskun2018",
+        "verification": "table_text"
+      }
+    },
+    "787-2": {
+      "name": "MCV",
+      "panel": "cbc",
+      "unit": "fL",
+      "quantum": "0.1",
+      "role": "measured",
+      "support": [
+        "55.0",
+        "135.0"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "77.6",
+          "upper": "98.9",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "72.0",
+          "upper": "98.6",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "marginal": {
+        "family": "normal",
+        "central_95": [
+          {
+            "sex": "male",
+            "lower": "77.6",
+            "upper": "98.9"
+          },
+          {
+            "sex": "female",
+            "lower": "72.0",
+            "upper": "98.6"
+          }
+        ],
+        "basis": "cited interval (source pending verification) treated as the central 95% of the reference stratum",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "0.72",
+        "cv_between_percent": "3.96",
+        "source": "coskun2018",
+        "verification": "table_text"
+      }
+    },
+    "718-7": {
+      "name": "Hemoglobin",
+      "panel": "cbc",
+      "unit": "g/dL",
+      "quantum": "0.1",
+      "role": "measured",
+      "support": [
+        "7.0",
+        "22.0"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "12.5",
+          "upper": "17.1",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "10.4",
+          "upper": "15.1",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "generation": {
+        "kind": "constituted_product",
+        "numerator": [
+          "789-8",
+          "787-2",
+          "cell_hemoglobin_concentration"
+        ],
+        "denominator": [],
+        "factor": "0.001",
+        "source": "red_cell_definitions",
+        "rule": "HGB = RBC × MCV × cellular hemoglobin concentration / 1000, then analytical variation"
+      },
+      "biological_variation": {
+        "cv_within_percent": "2.74",
+        "cv_between_percent": {
+          "female": "6.57",
+          "male": "5.81"
+        },
+        "source": "coskun2018",
+        "verification": "table_text"
+      },
+      "note": "The NHANES female lower limit 10.4 g/dL likely includes untreated anemia (no laboratory exclusions); flagged for review."
+    },
+    "4544-3": {
+      "name": "Hematocrit",
+      "panel": "cbc",
+      "unit": "%",
+      "quantum": "0.1",
+      "role": "derived",
+      "support": [
+        "20.0",
+        "70.0"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "37.0",
+          "upper": "49.6",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "31.3",
+          "upper": "44.3",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "biological_variation": {
+        "cv_within_percent": "2.82",
+        "cv_between_percent": {
+          "female": "5.51",
+          "male": "5.46"
+        },
+        "source": "coskun2018",
+        "verification": "table_text"
+      }
+    },
+    "785-6": {
+      "name": "MCH",
+      "panel": "cbc",
+      "unit": "pg",
+      "quantum": "0.1",
+      "role": "derived",
+      "support": [
+        "16.0",
+        "48.0"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "25.6",
+          "upper": "34.3",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "23.2",
+          "upper": "34.2",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "biological_variation": {
+        "cv_within_percent": "0.75",
+        "cv_between_percent": {
+          "female": "6.11",
+          "male": "2.9"
+        },
+        "source": "coskun2018",
+        "verification": "table_text"
+      }
+    },
+    "786-4": {
+      "name": "MCHC",
+      "panel": "cbc",
+      "unit": "g/dL",
+      "quantum": "0.1",
+      "role": "derived",
+      "support": [
+        "20.0",
+        "48.0"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "31.7",
+          "upper": "36.2",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "31.8",
+          "upper": "36.0",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "biological_variation": {
+        "cv_within_percent": "0.97",
+        "cv_between_percent": "1.59",
+        "source": "coskun2018",
+        "verification": "table_text"
+      }
+    },
+    "788-0": {
+      "name": "RDW",
+      "panel": "cbc",
+      "unit": "%",
+      "quantum": "0.1",
+      "role": "measured",
+      "support": [
+        "6.0",
+        "24.0"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "11.5",
+          "upper": "14.7",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "11.4",
+          "upper": "17.5",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "marginal": {
+        "family": "lognormal",
+        "central_95": [
+          {
+            "sex": "male",
+            "lower": "11.5",
+            "upper": "14.7"
+          },
+          {
+            "sex": "female",
+            "lower": "11.4",
+            "upper": "17.5"
+          }
+        ],
+        "basis": "cited interval (source pending verification) treated as the central 95% of the reference stratum",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "1.65",
+        "cv_between_percent": {
+          "female": "7.62",
+          "male": "2.20"
+        },
+        "source": "coskun2018",
+        "verification": "table_text"
+      },
+      "note": "EuBIVAS measured RDW-SD; the printed RDW is a percentage (RDW-CV), so the CV_I is an approximation."
+    },
+    "777-3": {
+      "name": "Platelets",
+      "panel": "cbc",
+      "unit": "10*3/uL",
+      "quantum": "1",
+      "role": "measured",
+      "support": [
+        "45",
+        "700"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "139",
+          "upper": "339",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "148",
+          "upper": "385",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "marginal": {
+        "family": "lognormal",
+        "central_95": [
+          {
+            "sex": "male",
+            "lower": "139",
+            "upper": "339"
+          },
+          {
+            "sex": "female",
+            "lower": "148",
+            "upper": "385"
+          }
+        ],
+        "basis": "cited interval (source pending verification) treated as the central 95% of the reference stratum",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "7.22",
+        "cv_between_percent": {
+          "female": "17.42",
+          "male": "7.23"
+        },
+        "source": "coskun2018",
+        "verification": "table_text"
+      },
+      "note": "The secondary report labels the platelet unit '%'; 10*3/uL is inferred."
+    },
+    "770-8": {
+      "name": "Neutrophils %",
+      "panel": "cbc",
+      "unit": "%",
+      "quantum": "0.1",
+      "role": "measured",
+      "support": [
+        "15.0",
+        "88.0"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "36.2",
+          "upper": "75.3",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "40.3",
+          "upper": "75.4",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "marginal": {
+        "family": "composition_component",
+        "central_95": [
+          {
+            "sex": "male",
+            "lower": "36.2",
+            "upper": "75.3"
+          },
+          {
+            "sex": "female",
+            "lower": "40.3",
+            "upper": "75.4"
+          }
+        ],
+        "basis": "cited percentage range used as the component target of the leukocyte composition (source pending verification); log-ratio parameters are fitted on Day 13",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": {
+          "female": "20.09",
+          "male": "11.60"
+        },
+        "cv_between_percent": {
+          "female": "27.81",
+          "male": "16.68"
+        },
+        "source": "coskun2018",
+        "verification": "table_text"
+      },
+      "note": "EuBIVAS CVs refer to cell counts, applied to the composition's log-ratios as a synthetic approximation."
+    },
+    "736-9": {
+      "name": "Lymphocytes %",
+      "panel": "cbc",
+      "unit": "%",
+      "quantum": "0.1",
+      "role": "measured",
+      "support": [
+        "6.0",
+        "68.0"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "16.0",
+          "upper": "51.3",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "16.3",
+          "upper": "48.5",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "marginal": {
+        "family": "composition_component",
+        "central_95": [
+          {
+            "sex": "male",
+            "lower": "16.0",
+            "upper": "51.3"
+          },
+          {
+            "sex": "female",
+            "lower": "16.3",
+            "upper": "48.5"
+          }
+        ],
+        "basis": "cited percentage range used as the component target of the leukocyte composition (source pending verification); log-ratio parameters are fitted on Day 13",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "9.81",
+        "cv_between_percent": {
+          "female": "20.36",
+          "male": "23.66"
+        },
+        "source": "coskun2018",
+        "verification": "table_text"
+      },
+      "note": "EuBIVAS CVs refer to cell counts, applied to the composition's log-ratios as a synthetic approximation."
+    },
+    "5905-5": {
+      "name": "Monocytes %",
+      "panel": "cbc",
+      "unit": "%",
+      "quantum": "0.1",
+      "role": "measured",
+      "support": [
+        "1.0",
+        "19.0"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "3.8",
+          "upper": "12.9",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "3.3",
+          "upper": "11.9",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "marginal": {
+        "family": "composition_component",
+        "central_95": [
+          {
+            "sex": "male",
+            "lower": "3.8",
+            "upper": "12.9"
+          },
+          {
+            "sex": "female",
+            "lower": "3.3",
+            "upper": "11.9"
+          }
+        ],
+        "basis": "cited percentage range used as the component target of the leukocyte composition (source pending verification); log-ratio parameters are fitted on Day 13",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": {
+          "female": "15.33",
+          "male": "11.07"
+        },
+        "cv_between_percent": {
+          "female": "29.78",
+          "male": "17.01"
+        },
+        "source": "coskun2018",
+        "verification": "table_text"
+      },
+      "note": "EuBIVAS CVs refer to cell counts, applied to the composition's log-ratios as a synthetic approximation."
+    },
+    "713-8": {
+      "name": "Eosinophils %",
+      "panel": "cbc",
+      "unit": "%",
+      "quantum": "0.1",
+      "role": "measured",
+      "support": [
+        "0.0",
+        "12.0"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "0.6",
+          "upper": "8.4",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "0.6",
+          "upper": "7.6",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "marginal": {
+        "family": "composition_component",
+        "central_95": [
+          {
+            "sex": "male",
+            "lower": "0.6",
+            "upper": "8.4"
+          },
+          {
+            "sex": "female",
+            "lower": "0.6",
+            "upper": "7.6"
+          }
+        ],
+        "basis": "cited percentage range used as the component target of the leukocyte composition (source pending verification); log-ratio parameters are fitted on Day 13",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": {
+          "female": "14.83",
+          "male": "10.11"
+        },
+        "cv_between_percent": "70.5",
+        "source": "coskun2018",
+        "verification": "table_text"
+      },
+      "note": "EuBIVAS CVs refer to cell counts, applied to the composition's log-ratios as a synthetic approximation."
+    },
+    "706-2": {
+      "name": "Basophils %",
+      "panel": "cbc",
+      "unit": "%",
+      "quantum": "0.1",
+      "role": "measured",
+      "support": [
+        "0.0",
+        "4.0"
+      ],
+      "interval_status": "cited_unverified",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "0.0",
+          "upper": "2.7",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        },
+        {
+          "sex": "female",
+          "lower": "0.0",
+          "upper": "2.5",
+          "source": "lim2015",
+          "verification": "secondary_unverified"
+        }
+      ],
+      "marginal": {
+        "family": "composition_component",
+        "central_95": [
+          {
+            "sex": "male",
+            "lower": "0.0",
+            "upper": "2.7"
+          },
+          {
+            "sex": "female",
+            "lower": "0.0",
+            "upper": "2.5"
+          }
+        ],
+        "basis": "cited percentage range used as the component target of the leukocyte composition (source pending verification); log-ratio parameters are fitted on Day 13",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "11.36",
+        "cv_between_percent": "22.10",
+        "source": "coskun2018",
+        "verification": "table_text"
+      },
+      "note": "EuBIVAS CVs refer to cell counts, applied to the composition's log-ratios as a synthetic approximation."
+    },
+    "2951-2": {
+      "name": "Sodium",
+      "panel": "basic_chemistry",
+      "unit": "mmol/L",
+      "quantum": "1",
+      "role": "measured",
+      "support": [
+        "105",
+        "170"
+      ],
+      "interval_status": "cited_verbatim",
+      "reference_intervals": [
+        {
+          "sex": "all",
+          "lower": "135",
+          "upper": "145",
+          "source": "aacb2016",
+          "verification": "verbatim"
+        }
+      ],
+      "marginal": {
+        "family": "normal",
+        "central_95": [
+          {
+            "sex": "all",
+            "lower": "135",
+            "upper": "145"
+          }
+        ],
+        "basis": "cited interval treated as the central 95% of the reference stratum",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "0.53",
+        "cv_between_percent": "1.21",
+        "source": "carobene2022",
+        "verification": "table_image"
+      }
+    },
+    "2823-3": {
+      "name": "Potassium",
+      "panel": "basic_chemistry",
+      "unit": "mmol/L",
+      "quantum": "0.1",
+      "role": "measured",
+      "support": [
+        "1.5",
+        "7.5"
+      ],
+      "interval_status": "cited_verbatim",
+      "reference_intervals": [
+        {
+          "sex": "all",
+          "lower": "3.5",
+          "upper": "5.2",
+          "source": "aacb2016",
+          "verification": "verbatim"
+        }
+      ],
+      "marginal": {
+        "family": "normal",
+        "central_95": [
+          {
+            "sex": "all",
+            "lower": "3.5",
+            "upper": "5.2"
+          }
+        ],
+        "basis": "cited interval treated as the central 95% of the reference stratum",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "3.92",
+        "cv_between_percent": "4.08",
+        "source": "carobene2022",
+        "verification": "table_image"
+      },
+      "note": "The source footnote covers serum or plasma. An unverified secondary NORIP report gives 3.6-4.6 mmol/L."
+    },
+    "2075-0": {
+      "name": "Chloride",
+      "panel": "basic_chemistry",
+      "unit": "mmol/L",
+      "quantum": "1",
+      "role": "measured",
+      "support": [
+        "72",
+        "138"
+      ],
+      "interval_status": "cited_verbatim",
+      "reference_intervals": [
+        {
+          "sex": "all",
+          "lower": "95",
+          "upper": "110",
+          "source": "aacb2016",
+          "verification": "verbatim"
+        }
+      ],
+      "marginal": {
+        "family": "normal",
+        "central_95": [
+          {
+            "sex": "all",
+            "lower": "95",
+            "upper": "110"
+          }
+        ],
+        "basis": "cited interval treated as the central 95% of the reference stratum",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "0.98",
+        "cv_between_percent": "1.34",
+        "source": "carobene2022",
+        "verification": "table_image"
+      }
+    },
+    "2028-9": {
+      "name": "Carbon dioxide, total",
+      "panel": "basic_chemistry",
+      "unit": "mmol/L",
+      "quantum": "1",
+      "role": "measured",
+      "support": [
+        "8",
+        "47"
+      ],
+      "interval_status": "cited_verbatim_proxy",
+      "reference_intervals": [
+        {
+          "sex": "all",
+          "lower": "22",
+          "upper": "32",
+          "source": "aacb2016",
+          "verification": "verbatim",
+          "measurand_proxy": "bicarbonate (HCO3-)"
+        }
+      ],
+      "marginal": {
+        "family": "normal",
+        "central_95": [
+          {
+            "sex": "all",
+            "lower": "22",
+            "upper": "32"
+          }
+        ],
+        "basis": "cited interval treated as the central 95% of the reference stratum; the cited measurand is bicarbonate, used as a proxy for total CO2 (total CO2 ≈ HCO3- + about 1.2 mmol/L dissolved CO2)",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "4.0",
+        "cv_between_percent": "5.0",
+        "synthetic_assumption": true,
+        "basis": "no EuBIVAS estimate retrieved for total CO2"
+      }
+    },
+    "17861-6": {
+      "name": "Calcium",
+      "panel": "basic_chemistry",
+      "unit": "mg/dL",
+      "quantum": "0.1",
+      "role": "measured",
+      "support": [
+        "3.0",
+        "17.0"
+      ],
+      "interval_status": "cited_verbatim",
+      "reference_intervals": [
+        {
+          "sex": "all",
+          "lower": "8.4",
+          "upper": "10.4",
+          "source": "aacb2016",
+          "verification": "verbatim_converted",
+          "original": {
+            "lower": "2.10",
+            "upper": "2.60",
+            "unit": "mmol/L",
+            "operation": "multiply",
+            "factor": "4.008"
+          }
+        }
+      ],
+      "marginal": {
+        "family": "normal",
+        "central_95": [
+          {
+            "sex": "all",
+            "lower": "8.4",
+            "upper": "10.4"
+          }
+        ],
+        "basis": "cited interval treated as the central 95% of the reference stratum",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "1.81",
+        "cv_between_percent": "2.73",
+        "source": "carobene2022",
+        "verification": "table_image"
+      }
+    },
+    "2160-0": {
+      "name": "Creatinine",
+      "panel": "basic_chemistry",
+      "unit": "mg/dL",
+      "quantum": "0.01",
+      "role": "measured",
+      "support": [
+        "0.20",
+        "4.00"
+      ],
+      "interval_status": "cited_verbatim",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "0.68",
+          "upper": "1.24",
+          "source": "aacb2016",
+          "verification": "verbatim_converted",
+          "original": {
+            "lower": "60",
+            "upper": "110",
+            "unit": "umol/L",
+            "operation": "divide",
+            "factor": "88.4"
+          }
+        },
+        {
+          "sex": "female",
+          "lower": "0.51",
+          "upper": "1.02",
+          "source": "aacb2016",
+          "verification": "verbatim_converted",
+          "original": {
+            "lower": "45",
+            "upper": "90",
+            "unit": "umol/L",
+            "operation": "divide",
+            "factor": "88.4"
+          }
+        }
+      ],
+      "marginal": {
+        "family": "lognormal",
+        "central_95": [
+          {
+            "sex": "male",
+            "lower": "0.68",
+            "upper": "1.24"
+          },
+          {
+            "sex": "female",
+            "lower": "0.51",
+            "upper": "1.02"
+          }
+        ],
+        "basis": "cited interval treated as the central 95% of the reference stratum; the source harmonises adults up to 60 years and is extended to 79 here",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "4.4",
+        "cv_between_percent": "17.1",
+        "source": "carobene2022",
+        "verification": "table_image"
+      }
+    },
+    "3094-0": {
+      "name": "Urea nitrogen",
+      "panel": "basic_chemistry",
+      "unit": "mg/dL",
+      "quantum": "1",
+      "role": "measured",
+      "support": [
+        "2",
+        "55"
+      ],
+      "interval_status": "cited_verbatim",
+      "reference_intervals": [
+        {
+          "sex": "male",
+          "lower": "8.1",
+          "upper": "19.6",
+          "source": "liu2021",
+          "verification": "verbatim_converted",
+          "original": {
+            "lower": "2.90",
+            "upper": "7.00",
+            "unit": "mmol/L",
+            "operation": "multiply",
+            "factor": "2.801"
+          },
+          "age_band": [
+            18,
+            39
+          ]
+        },
+        {
+          "sex": "female",
+          "lower": "6.4",
+          "upper": "17.6",
+          "source": "liu2021",
+          "verification": "verbatim_converted",
+          "original": {
+            "lower": "2.30",
+            "upper": "6.30",
+            "unit": "mmol/L",
+            "operation": "multiply",
+            "factor": "2.801"
+          },
+          "age_band": [
+            18,
+            39
+          ]
+        },
+        {
+          "sex": "male",
+          "lower": "8.4",
+          "upper": "21.6",
+          "source": "liu2021",
+          "verification": "verbatim_converted",
+          "original": {
+            "lower": "3.00",
+            "upper": "7.70",
+            "unit": "mmol/L",
+            "operation": "multiply",
+            "factor": "2.801"
+          },
+          "age_band": [
+            40,
+            59
+          ]
+        },
+        {
+          "sex": "female",
+          "lower": "7.3",
+          "upper": "20.6",
+          "source": "liu2021",
+          "verification": "verbatim_converted",
+          "original": {
+            "lower": "2.60",
+            "upper": "7.34",
+            "unit": "mmol/L",
+            "operation": "multiply",
+            "factor": "2.801"
+          },
+          "age_band": [
+            40,
+            59
+          ]
+        },
+        {
+          "sex": "male",
+          "lower": "9.5",
+          "upper": "23.2",
+          "source": "liu2021",
+          "verification": "verbatim_converted",
+          "original": {
+            "lower": "3.4",
+            "upper": "8.30",
+            "unit": "mmol/L",
+            "operation": "multiply",
+            "factor": "2.801"
+          },
+          "age_band": [
+            60,
+            79
+          ]
+        },
+        {
+          "sex": "female",
+          "lower": "8.6",
+          "upper": "21.6",
+          "source": "liu2021",
+          "verification": "verbatim_converted",
+          "original": {
+            "lower": "3.07",
+            "upper": "7.70",
+            "unit": "mmol/L",
+            "operation": "multiply",
+            "factor": "2.801"
+          },
+          "age_band": [
+            60,
+            79
+          ]
+        }
+      ],
+      "marginal": {
+        "family": "lognormal",
+        "central_95": [
+          {
+            "sex": "male",
+            "age_band": [
+              18,
+              39
+            ],
+            "lower": "8.1",
+            "upper": "19.6"
+          },
+          {
+            "sex": "female",
+            "age_band": [
+              18,
+              39
+            ],
+            "lower": "6.4",
+            "upper": "17.6"
+          },
+          {
+            "sex": "male",
+            "age_band": [
+              40,
+              59
+            ],
+            "lower": "8.4",
+            "upper": "21.6"
+          },
+          {
+            "sex": "female",
+            "age_band": [
+              40,
+              59
+            ],
+            "lower": "7.3",
+            "upper": "20.6"
+          },
+          {
+            "sex": "male",
+            "age_band": [
+              60,
+              79
+            ],
+            "lower": "9.5",
+            "upper": "23.2"
+          },
+          {
+            "sex": "female",
+            "age_band": [
+              60,
+              79
+            ],
+            "lower": "8.6",
+            "upper": "21.6"
+          }
+        ],
+        "basis": "cited interval treated as the central 95% of the reference stratum of each sex and age band; each band takes the widest limits of the Liu decades it covers; ages 18-19 use the 20-29 decade because the source's <20 group spans ages 14-19",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "14.1",
+        "cv_between_percent": "22.5",
+        "source": "carobene2022",
+        "verification": "table_image"
+      }
+    },
+    "2345-7": {
+      "name": "Glucose, fasting",
+      "panel": "basic_chemistry",
+      "unit": "mg/dL",
+      "quantum": "1",
+      "role": "measured",
+      "support": [
+        "25",
+        "300"
+      ],
+      "interval_status": "not_sourced",
+      "reference_intervals": [],
+      "marginal": {
+        "family": "lognormal",
+        "central_95": [
+          {
+            "sex": "all",
+            "lower": "72",
+            "upper": "105"
+          }
+        ],
+        "basis": "authored synthetic range; no population reference interval was sourced; not a decision limit",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "4.7",
+        "cv_between_percent": "8.1",
+        "source": "carobene2022",
+        "verification": "table_image"
+      },
+      "decision_limits": [
+        {
+          "label": "impaired fasting glucose",
+          "lower": "100",
+          "upper": "125",
+          "source": "ada2020"
+        },
+        {
+          "label": "diabetes",
+          "lower": "126",
+          "source": "ada2020"
+        }
+      ]
+    },
+    "2093-3": {
+      "name": "Cholesterol, total",
+      "panel": "lipids",
+      "unit": "mg/dL",
+      "quantum": "1",
+      "role": "measured",
+      "support": [
+        "45",
+        "360"
+      ],
+      "interval_status": "not_sourced",
+      "reference_intervals": [],
+      "generation": {
+        "kind": "constituted_sum",
+        "terms": [
+          "2089-1",
+          "2085-9",
+          "remnant_cholesterol"
+        ],
+        "source": "cholesterol_partition",
+        "rule": "TC = LDL + HDL + remnant cholesterol, then analytical variation bounded so that LDL + HDL ≤ TC still holds"
+      },
+      "biological_variation": {
+        "cv_within_percent": "5.18",
+        "cv_between_percent": "17.4",
+        "source": "carobene2022",
+        "verification": "table_image"
+      },
+      "decision_limits": [
+        {
+          "label": "desirable",
+          "upper": "199",
+          "source": "ncep2001"
+        },
+        {
+          "label": "borderline high",
+          "lower": "200",
+          "upper": "239",
+          "source": "ncep2001"
+        },
+        {
+          "label": "high",
+          "lower": "240",
+          "source": "ncep2001"
+        }
+      ],
+      "audit_expectation": {
+        "central_95": [
+          {
+            "sex": "all",
+            "lower": "130",
+            "upper": "265"
+          }
+        ],
+        "basis": "authored synthetic range; no population reference interval was sourced; not a decision limit; emergent from its parts and checked by the soft audit"
+      }
+    },
+    "2085-9": {
+      "name": "HDL cholesterol",
+      "panel": "lipids",
+      "unit": "mg/dL",
+      "quantum": "1",
+      "role": "measured",
+      "support": [
+        "10",
+        "130"
+      ],
+      "interval_status": "not_sourced",
+      "reference_intervals": [],
+      "marginal": {
+        "family": "normal",
+        "central_95": [
+          {
+            "sex": "male",
+            "lower": "32",
+            "upper": "72"
+          },
+          {
+            "sex": "female",
+            "lower": "38",
+            "upper": "90"
+          }
+        ],
+        "basis": "authored synthetic range; no population reference interval was sourced; not a decision limit",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "5.67",
+        "cv_between_percent": "25.1",
+        "source": "carobene2022",
+        "verification": "table_image"
+      },
+      "decision_limits": [
+        {
+          "label": "low",
+          "upper": "39",
+          "source": "ncep2001"
+        },
+        {
+          "label": "high",
+          "lower": "60",
+          "source": "ncep2001"
+        }
+      ]
+    },
+    "2089-1": {
+      "name": "LDL cholesterol (method not specified)",
+      "panel": "lipids",
+      "unit": "mg/dL",
+      "quantum": "1",
+      "role": "measured",
+      "support": [
+        "10",
+        "280"
+      ],
+      "interval_status": "not_sourced",
+      "reference_intervals": [],
+      "marginal": {
+        "family": "normal",
+        "central_95": [
+          {
+            "sex": "all",
+            "lower": "60",
+            "upper": "185"
+          }
+        ],
+        "basis": "authored synthetic range; no population reference interval was sourced; not a decision limit",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "8.46",
+        "cv_between_percent": "28.2",
+        "source": "carobene2022",
+        "verification": "table_image"
+      },
+      "decision_limits": [
+        {
+          "label": "optimal",
+          "upper": "99",
+          "source": "ncep2001"
+        },
+        {
+          "label": "near optimal",
+          "lower": "100",
+          "upper": "129",
+          "source": "ncep2001"
+        },
+        {
+          "label": "borderline high",
+          "lower": "130",
+          "upper": "159",
+          "source": "ncep2001"
+        },
+        {
+          "label": "high",
+          "lower": "160",
+          "upper": "189",
+          "source": "ncep2001"
+        },
+        {
+          "label": "very high",
+          "lower": "190",
+          "source": "ncep2001"
+        }
+      ],
+      "note": "Method not specified: modeled as its own quantity, never computed by Friedewald. A calculated LDL needs LOINC 13457-7 admitted separately, with the formula's TG < 400 mg/dL domain."
+    },
+    "2571-8": {
+      "name": "Triglycerides",
+      "panel": "lipids",
+      "unit": "mg/dL",
+      "quantum": "1",
+      "role": "measured",
+      "support": [
+        "10",
+        "500"
+      ],
+      "interval_status": "not_sourced",
+      "reference_intervals": [],
+      "marginal": {
+        "family": "lognormal",
+        "central_95": [
+          {
+            "sex": "all",
+            "lower": "40",
+            "upper": "260"
+          }
+        ],
+        "basis": "authored synthetic range; no population reference interval was sourced; not a decision limit",
+        "synthetic_assumption": true
+      },
+      "biological_variation": {
+        "cv_within_percent": "19.8",
+        "cv_between_percent": "40.3",
+        "source": "carobene2022",
+        "verification": "table_image"
+      },
+      "decision_limits": [
+        {
+          "label": "normal",
+          "upper": "149",
+          "source": "ncep2001"
+        },
+        {
+          "label": "borderline high",
+          "lower": "150",
+          "upper": "199",
+          "source": "ncep2001"
+        },
+        {
+          "label": "high",
+          "lower": "200",
+          "upper": "499",
+          "source": "ncep2001"
+        },
+        {
+          "label": "very high",
+          "lower": "500",
+          "source": "ncep2001"
+        }
+      ]
+    }
+  },
+  "compositions": {
+    "leukocyte_differential": {
+      "codes": [
+        "770-8",
+        "736-9",
+        "5905-5",
+        "713-8",
+        "706-2"
+      ],
+      "unit": "%",
+      "total": "100.0",
+      "quantum": "0.1",
+      "model": "additive log-ratio normal (logistic-normal) composition closed to the total; scenario z shifts and latent loadings act on each component's log-ratio coordinate before closure",
+      "rounding": "largest remainder at the quantum so printed parts sum exactly to the total",
+      "calibration": "Day 13 fits log-ratio parameters to the component central_95 targets",
+      "synthetic_assumption": true
+    }
+  },
+  "latent_variables": {
+    "cell_hemoglobin_concentration": {
+      "unit": "g/dL",
+      "family": "normal",
+      "central_95": [
+        {
+          "sex": "male",
+          "lower": "31.7",
+          "upper": "36.2"
+        },
+        {
+          "sex": "female",
+          "lower": "31.8",
+          "upper": "36.0"
+        }
+      ],
+      "basis": "copies the cited MCHC interval (source pending verification); without analytical variation the derived MCHC equals this latent exactly",
+      "synthetic_assumption": true
+    },
+    "remnant_cholesterol": {
+      "unit": "mg/dL",
+      "family": "lognormal",
+      "central_95": [
+        {
+          "sex": "all",
+          "lower": "8",
+          "upper": "45"
+        }
+      ],
+      "basis": "authored synthetic range for cholesterol outside LDL and HDL; positive by construction",
+      "synthetic_assumption": true
+    }
+  },
+  "formulas": {
+    "hct": {
+      "target": "4544-3",
+      "numerator": [
+        "787-2",
+        "789-8"
+      ],
+      "denominator": [],
+      "factor": "0.1",
+      "source": "red_cell_definitions",
+      "rule": "HCT % = MCV fL × RBC 10*6/uL / 10"
+    },
+    "mch": {
+      "target": "785-6",
+      "numerator": [
+        "718-7"
+      ],
+      "denominator": [
+        "789-8"
+      ],
+      "factor": "10",
+      "source": "red_cell_definitions",
+      "rule": "MCH pg = HGB g/dL × 10 / RBC 10*6/uL"
+    },
+    "mchc": {
+      "target": "786-4",
+      "numerator": [
+        "718-7"
+      ],
+      "denominator": [
+        "4544-3"
+      ],
+      "factor": "100",
+      "source": "red_cell_definitions",
+      "rule": "MCHC g/dL = HGB g/dL × 100 / HCT %"
+    }
+  },
+  "constraints": [
+    {
+      "id": "differential_sum",
+      "kind": "sum_equals",
+      "codes": [
+        "770-8",
+        "736-9",
+        "5905-5",
+        "713-8",
+        "706-2"
+      ],
+      "total": "100.0",
+      "enforcement": "hard",
+      "rule": "printed percentages sum exactly to 100.0"
+    },
+    {
+      "id": "hdl_le_total",
+      "kind": "component_le_total",
+      "codes": [
+        "2085-9",
+        "2093-3"
+      ],
+      "enforcement": "hard",
+      "rule": "HDL cholesterol does not exceed total cholesterol"
+    },
+    {
+      "id": "ldl_hdl_le_total",
+      "kind": "sum_le_total",
+      "codes": [
+        "2089-1",
+        "2085-9",
+        "2093-3"
+      ],
+      "enforcement": "hard",
+      "rule": "LDL plus HDL cholesterol does not exceed total cholesterol"
+    },
+    {
+      "id": "anion_gap_window",
+      "kind": "difference_window",
+      "codes": [
+        "2951-2",
+        "2075-0",
+        "2028-9"
+      ],
+      "window": [
+        "3",
+        "20"
+      ],
+      "enforcement": "soft_audit",
+      "rule": "Na − (Cl + total CO2) inside 3-20 mmol/L; measured, not enforced by resampling"
+    }
+  ],
+  "latent_factors": {
+    "count_size_tradeoff": {
+      "loadings": {
+        "789-8": 0.632,
+        "787-2": -0.632
+      },
+      "synthetic_assumption": true,
+      "rationale": "RBC count and MCV correlate about -0.4 in the development calibration"
+    },
+    "inflammation": {
+      "loadings": {
+        "6690-2": 0.6,
+        "770-8": 0.5
+      },
+      "synthetic_assumption": true,
+      "rationale": "leukocyte count and the neutrophil log-ratio rise together"
+    },
+    "renal_clearance": {
+      "loadings": {
+        "2160-0": 0.5,
+        "3094-0": 0.5
+      },
+      "synthetic_assumption": true,
+      "rationale": "creatinine and urea nitrogen share kidney clearance"
+    },
+    "sodium_chloride": {
+      "loadings": {
+        "2951-2": 0.775,
+        "2075-0": 0.775
+      },
+      "synthetic_assumption": true,
+      "rationale": "sodium and chloride move together with water balance"
+    },
+    "chloride_bicarbonate": {
+      "loadings": {
+        "2075-0": 0.4,
+        "2028-9": -0.4
+      },
+      "synthetic_assumption": true,
+      "rationale": "chloride and bicarbonate trade off to keep anions balanced"
+    },
+    "triglyceride_remnant": {
+      "loadings": {
+        "2571-8": 0.8,
+        "remnant_cholesterol": 0.8
+      },
+      "synthetic_assumption": true,
+      "rationale": "remnant cholesterol travels with triglyceride-rich lipoproteins"
+    },
+    "triglyceride_hdl": {
+      "loadings": {
+        "2571-8": 0.4,
+        "2085-9": -0.5
+      },
+      "synthetic_assumption": true,
+      "rationale": "triglycerides and HDL cholesterol are inversely related"
+    }
+  },
+  "analytical_variation": {
+    "rule": "CV_A = 0.5 × CV_I (desirable imprecision), applied per analyte and sex",
+    "source": "fraser2001",
+    "synthetic_assumption": true
+  },
+  "scenarios": {
+    "reference_population": {
+      "kind": "reference_population",
+      "shifts": {},
+      "description": "reference-stratum marginals"
+    },
+    "iron_deficiency": {
+      "kind": "authored_stress_scenario",
+      "shifts": {
+        "787-2": {
+          "z": -2.5
+        },
+        "cell_hemoglobin_concentration": {
+          "z": -2.0
+        },
+        "789-8": {
+          "z": -0.5
+        },
+        "788-0": {
+          "z": 2.5
+        },
+        "777-3": {
+          "z": 1.0
+        }
+      },
+      "description": "microcytic anemia pattern; directional authored rule"
+    },
+    "type2_diabetes": {
+      "kind": "authored_stress_scenario",
+      "shifts": {
+        "2345-7": {
+          "z": 4.0
+        },
+        "2571-8": {
+          "z": 1.5
+        },
+        "2085-9": {
+          "z": -1.0
+        }
+      },
+      "description": "fasting hyperglycemia pattern; directional authored rule"
+    },
+    "dyslipidemia": {
+      "kind": "authored_stress_scenario",
+      "shifts": {
+        "2089-1": {
+          "z": 2.0
+        },
+        "2571-8": {
+          "z": 1.5
+        },
+        "2085-9": {
+          "z": -1.0
+        }
+      },
+      "description": "raised LDL and triglycerides; total cholesterol follows from its parts"
+    },
+    "ckd_moderate": {
+      "kind": "authored_stress_scenario",
+      "shifts": {
+        "2160-0": {
+          "z": 4.0
+        },
+        "3094-0": {
+          "z": 3.0
+        },
+        "2823-3": {
+          "z": 1.0
+        },
+        "2028-9": {
+          "z": -1.5
+        },
+        "789-8": {
+          "z": -1.5
+        }
+      },
+      "description": "reduced kidney function pattern; directional authored rule"
+    },
+    "neutrophilia": {
+      "kind": "authored_stress_scenario",
+      "shifts": {
+        "6690-2": {
+          "z": 1.5
+        },
+        "770-8": {
+          "z": 1.5
+        },
+        "736-9": {
+          "z": -1.0
+        }
+      },
+      "description": "inflammatory leukocytosis pattern; shifts on the differential act on log-ratios, so the parts still sum to 100"
+    }
+  },
+  "infeasible": [
+    {
+      "scenarios": [
+        "iron_deficiency",
+        "neutrophilia"
+      ],
+      "reason": "revision 1 assigns one scenario per case; combined patterns are not modeled"
+    },
+    {
+      "scenarios": [
+        "type2_diabetes",
+        "ckd_moderate"
+      ],
+      "reason": "revision 1 assigns one scenario per case; comorbidity is not modeled"
+    }
+  ],
+  "audit_plan": {
+    "seeds": [
+      42,
+      84
+    ],
+    "reports_per_seed": 10000,
+    "min_evaluable_per_stratum": 200,
+    "mixture_weights": {
+      "reference_population": "0.70",
+      "iron_deficiency": "0.06",
+      "type2_diabetes": "0.07",
+      "dyslipidemia": "0.09",
+      "ckd_moderate": "0.04",
+      "neutrophilia": "0.04"
+    },
+    "mixture_kind": "authored coverage mixture, not prevalence",
+    "truncation": "values outside the support are redrawn; the redraw share is reported per analyte and scenario",
+    "hard": [
+      {
+        "id": "support",
+        "target": "every printed value inside its declared support",
+        "tolerance": "0 violations"
+      },
+      {
+        "id": "quantum",
+        "target": "every printed value at its declared quantum",
+        "tolerance": "0 violations"
+      },
+      {
+        "id": "derived_formula",
+        "target": "derived = formula(printed inputs) within the propagated rounding bound of the printed inputs",
+        "tolerance": "0 violations"
+      },
+      {
+        "id": "differential_sum",
+        "target": "differential percentages sum to 100.0",
+        "tolerance": "0 violations"
+      },
+      {
+        "id": "component_le_total",
+        "target": "HDL ≤ TC and LDL + HDL ≤ TC",
+        "tolerance": "0 violations"
+      },
+      {
+        "id": "determinism",
+        "target": "identical observations across worker counts and layouts",
+        "tolerance": "byte identical"
+      }
+    ],
+    "soft": [
+      {
+        "id": "reference_quantiles",
+        "target": "reference-population 2.5th and 97.5th percentiles per stratum for sampled marginals versus their declared central_95",
+        "tolerance": "within one quantum plus 5% of the interval width",
+        "evidence": "model self-consistency"
+      },
+      {
+        "id": "emergent_quantiles",
+        "target": "constituted and derived analytes versus their cited intervals or audit expectations",
+        "tolerance": "within one quantum plus 5% of the interval width; known deviations listed below",
+        "evidence": "cited intervals pending verification"
+      },
+      {
+        "id": "reference_redraw_rate",
+        "target": "share of reference-population draws redrawn at a support bound",
+        "tolerance": "≤ 1% per analyte",
+        "evidence": "model self-consistency"
+      },
+      {
+        "id": "scenario_redraw_rate",
+        "target": "share of stress-scenario draws redrawn at a support bound",
+        "tolerance": "≤ 5% per analyte and scenario",
+        "evidence": "development estimate: TG 3.4% in dyslipidemia, female MCV 2.4% in iron deficiency"
+      },
+      {
+        "id": "anion_gap_window",
+        "target": "reference-population share outside 3-20 mmol/L",
+        "tolerance": "≤ 3%",
+        "evidence": "development estimate about 2.3% with the electrolyte factors"
+      },
+      {
+        "id": "latent_pairs",
+        "target": "within-stratum correlation of latent-linked sampled pairs",
+        "tolerance": "within ±0.10 of the implied correlation",
+        "evidence": "synthetic assumption"
+      },
+      {
+        "id": "repeat_variation",
+        "target": "within-case standard deviation on repeat draws",
+        "tolerance": "within ±15% of sqrt(CV_I² + CV_A²) × set point",
+        "evidence": "cited CV_I"
+      }
+    ],
+    "known_development_deviations": [
+      {
+        "analyte": "718-7",
+        "stratum": "male",
+        "quantile": "2.5",
+        "simulated": "12.12",
+        "declared": "12.5",
+        "evidence": "calibrate_red_cells.py"
+      },
+      {
+        "analyte": "4544-3",
+        "stratum": "male",
+        "quantile": "2.5",
+        "simulated": "36.16",
+        "declared": "37.0",
+        "evidence": "calibrate_red_cells.py"
+      },
+      {
+        "analyte": "785-6",
+        "stratum": "female",
+        "quantile": "2.5",
+        "simulated": "24.13",
+        "declared": "23.2",
+        "evidence": "calibrate_red_cells.py"
+      },
+      {
+        "analyte": "2093-3",
+        "stratum": "female",
+        "quantile": "97.5",
+        "simulated": "278.2",
+        "declared": "265 (authored expectation)",
+        "evidence": "check_declared_estimates.py"
+      }
+    ],
+    "external_targets": "none licensed in revision 1; reported as untested"
+  },
+  "sources": {
+    "lim2015": {
+      "kind": "article",
+      "provides": [
+        "reference_intervals"
+      ],
+      "citation": "Lim E, Miyamura J, Chen JJ. Hawaii J Med Public Health. 2015;74(9):302-310. NHANES 2011-2012 adults 18-65 with self-rated good or better health; unweighted 2.5th-97.5th percentiles.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4578165/",
+      "open_access": true,
+      "verification": "secondary_unverified",
+      "verification_note": "Values reached us through a summarizing fetch; the PMC page served a CAPTCHA and Europe PMC returned errors. Re-check against the article tables."
+    },
+    "aacb2016": {
+      "kind": "article",
+      "provides": [
+        "reference_intervals"
+      ],
+      "citation": "Koerbin G, Tate JR. Harmonising Adult Reference Intervals in Australia and New Zealand - the Continuing Story. Clin Biochem Rev. 2016;37(3):121-129. Table 1 (serum or plasma, adults 18 y and older; creatinine harmonised up to 60 y).",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5111244/",
+      "open_access": true,
+      "verification": "verbatim"
+    },
+    "liu2021": {
+      "kind": "article",
+      "provides": [
+        "reference_intervals"
+      ],
+      "citation": "Liu Q, et al. Age- and sex-specific reference intervals for blood urea nitrogen in Chinese general population. Sci Rep. 2021;11:10058. Table 4 (mmol/L).",
+      "doi": "10.1038/s41598-021-89565-x",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8115101/",
+      "open_access": true,
+      "verification": "verbatim"
+    },
+    "carobene2022": {
+      "kind": "article",
+      "provides": [
+        "biological_variation"
+      ],
+      "citation": "Carobene A, et al. The EuBIVAS: a summary report. Clin Chem Lab Med. 2022;60(4):505-517. Table 2.",
+      "doi": "10.1515/cclm-2021-0370",
+      "url": "https://www.eflm.eu/upload/publications/1689-2021-ClinChemLabMed-Carobene-et-al.pdf",
+      "open_access": true,
+      "verification": "table_image"
+    },
+    "coskun2018": {
+      "kind": "article",
+      "provides": [
+        "biological_variation"
+      ],
+      "citation": "Coskun A, et al. EuBIVAS haematology. Clin Chem Lab Med. 2018;56(8):1309-1318. Tables 1-2 (Sysmex XN-3000; RDW-SD measured).",
+      "doi": "10.1515/cclm-2017-1155",
+      "open_access": false,
+      "verification": "table_text"
+    },
+    "ncep2001": {
+      "kind": "guideline",
+      "provides": [
+        "decision_limits"
+      ],
+      "citation": "NCEP Adult Treatment Panel III Executive Summary. NIH Publication 01-3670, May 2001. Lipid classification (decision limits, not reference intervals). Integer mg/dL categories; '<200' is written as upper 199 at a quantum of 1.",
+      "url": "https://www.nhlbi.nih.gov/files/docs/guidelines/atp3xsum.pdf",
+      "open_access": true,
+      "verification": "verbatim"
+    },
+    "ada2020": {
+      "kind": "guideline",
+      "provides": [
+        "decision_limits"
+      ],
+      "citation": "American Diabetes Association. Classification and Diagnosis of Diabetes: Standards of Medical Care in Diabetes-2020. Diabetes Care. 2020;43(Suppl 1). Fasting categories (decision limits).",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6969656/",
+      "open_access": true,
+      "verification": "secondary_unverified"
+    },
+    "fraser2001": {
+      "kind": "book",
+      "provides": [
+        "analytical_rule"
+      ],
+      "citation": "Fraser CG. Biological Variation: From Principles to Practice. AACC Press; 2001. Desirable imprecision CV_A < 0.5 × CV_I.",
+      "verification": "not_page_verified"
+    },
+    "red_cell_definitions": {
+      "kind": "definition",
+      "provides": [
+        "formulas"
+      ],
+      "citation": "Red-cell indices are definitional ratios: MCV = HCT/RBC, MCH = HGB/RBC, MCHC = HGB/HCT, and HGB = RBC × MCV × cellular hemoglobin concentration. Unit constants are verified by scripts/lib/panel_models.formula_factor.",
+      "verification": "unit_algebra"
+    },
+    "cholesterol_partition": {
+      "kind": "definition",
+      "provides": [
+        "formulas"
+      ],
+      "citation": "Total cholesterol is the sum of cholesterol carried by LDL, HDL and the remaining lipoproteins (VLDL, IDL, Lp(a) remnants); each part is nonnegative.",
+      "verification": "definition"
+    }
+  },
+  "notes": [
+    "Fictional synthetic data only. Intervals are cited population descriptions, not clinical decision limits. Marginals, latent loadings, scenario shifts and mixture weights are synthetic assumptions pending laboratory-medicine review."
+  ]
+}

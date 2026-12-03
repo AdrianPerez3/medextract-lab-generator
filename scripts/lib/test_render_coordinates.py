@@ -68,6 +68,68 @@ def test_wrapped_rows_follow_painted_glyphs_across_pages(tmp_path, columns):
     assert indices == list(range(len(labels)))
 
 
+@pytest.mark.parametrize(("field", "expected", "drawn", "mapping", "readback", "valid"), [
+    ("reference_range", "< 1:320", ("< 1:320",), None, "< 1:320", True),
+    ("reference_range", "< 1:320", ("1:320",), None, "1:320", False),
+    ("value", "≤1,23", ("<1,23",), None, "<1,23", False),
+    ("value", "−1,23", ("-1,23",), None, "-1,23", False),
+    ("value", "1,60", ("1,6",), None, "1,6", False),
+    ("unit", "µg/dL", ("µg/dL",), None, "µg/dL", True),
+    ("unit", "µg/dL", ("µg/dL",), ("B5", "03BC"), "μg/dL", False),
+    ("test_name", "Hematíes", ("Hematíes",), ("ED", "00690301"), "Hemati\u0301es", True),
+    ("test_name", "Nitrógeno ureico", ("Nitrógeno", "ureico"), None, None, True),
+    ("test_name", "Hemoglobina", ("Hemo", "globina"), None, None, True),
+])
+def test_pdf_cell_compares_literal_unicode_and_allows_wrapping(tmp_path, field, expected, drawn, mapping, readback, valid):
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfbase.pdfdoc import PDFStream
+    from reportlab.pdfgen.canvas import Canvas
+
+    from scripts.lib.dataset_integrity import _check_coordinate_pdf_text, _pdf_glyphs
+
+    pdf = tmp_path / "cell.pdf"
+    canvas = Canvas(str(pdf), pagesize=A4)
+    canvas.setFont("Helvetica", 10)
+    cells = {name: [40 + i * 100, 40, 140 + i * 100, 90]
+             for i, name in enumerate(FIELD_NAMES[:4])}
+    for line, value in enumerate(drawn):
+        canvas.drawString(cells[field][0] + 2, A4[1] - 52 - line * 14, value)
+    if mapping is not None:
+        source, target = mapping
+        # Base-14 fonts may conflate µ and μ. Give the fixture explicit
+        # Unicode mappings so the extractor must see distinct code points.
+        cmap = f"""/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
+/CMapName /CellFixture def
+/CMapType 2 def
+1 begincodespacerange
+<00> <FF>
+endcodespacerange
+1 beginbfchar
+<{source}> <{target}>
+endbfchar
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end
+"""
+        font = canvas._doc.idToObject[canvas._doc.fontMapping["Helvetica"][1:]]
+        font.ToUnicode = canvas._doc.Reference(PDFStream(content=cmap))
+    canvas.save()
+
+    entry = {"page": 1, "rows": [{"result_index": 0, "bbox": [40, 40, 440, 90], "cells": cells}]}
+    with closing(pdfium.PdfDocument(pdf)) as doc, closing(doc[0]) as page, closing(page.get_textpage()) as text:
+        if readback is not None:
+            assert text.get_text_bounded().strip() == readback
+        if valid:
+            _check_coordinate_pdf_text(page, text, _pdf_glyphs(text), entry, [{field: expected}])
+        else:
+            with pytest.raises(ValueError, match=rf"Coordinate {field} cell disagrees with PDF text on page 1"):
+                _check_coordinate_pdf_text(page, text, _pdf_glyphs(text), entry, [{field: expected}])
+
+
 @pytest.mark.parametrize("fmt", ["pdf", "both", "jpg"])
 def test_cli_coordinates_are_opt_in_and_preserve_existing_artifacts(tmp_path, fmt):
     off, on = tmp_path / "off", tmp_path / "on"

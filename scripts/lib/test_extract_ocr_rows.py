@@ -154,7 +154,7 @@ def test_image_errors_even_if_tesseract_exits_successfully(
 
 def test_missing_pillow_has_replay_guidance_and_does_not_block_tsv(tmp_path):
     # Keep the script directory importable, while omitting site packages.
-    cmd = [sys.executable, "-S", str(CLI), "--report-id", "demo"]
+    cmd = [sys.executable, "-B", "-S", str(CLI), "--report-id", "demo"]
     env = {"PYTHONPATH": "", "PYTHONUTF8": "1"}
     failed = subprocess.run(
         [*cmd, "--image", "unused.jpg"], env=env, capture_output=True, text=True

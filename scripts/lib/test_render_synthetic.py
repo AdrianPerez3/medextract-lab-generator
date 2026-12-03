@@ -1,6 +1,7 @@
 """Read the generated PDF and JPEGs to check the evidence supplied to training."""
 import hashlib
 import json
+import os
 import random
 
 import cv2
@@ -23,9 +24,11 @@ def test_json_artifact_hashes_original_text_format_and_refuses_overwrite(tmp_pat
 
     path = tmp_path / "artifact.json"
     expected = reference.read_bytes()
-    assert generator._write_json_artifact(path, payload, **options) == hashlib.sha256(expected).hexdigest()
+    # Schema-2 artifacts keep this platform's text-mode newlines (published at cedb3969).
+    assert (generator._write_json_artifact(path, payload, newline=os.linesep, **options)
+            == hashlib.sha256(expected).hexdigest())
     with pytest.raises(FileExistsError):
-        generator._write_json_artifact(path, {"replacement": True}, **options)
+        generator._write_json_artifact(path, {"replacement": True}, newline=os.linesep, **options)
     assert path.read_bytes() == expected
 
 
@@ -237,6 +240,69 @@ def test_routine_alert_header_stays_on_one_line_inside_its_column(tmp_path, extr
         label = text.get_text_bounded(left=left, right=left + width, bottom=bottom - 16, top=top + 2)
         assert label.strip() == expected
 
+
+
+@pytest.mark.parametrize("count", [1, 100])
+def test_long_panel_heading_fits_and_repeats_before_results(tmp_path, count):
+    from contextlib import closing
+
+    report = clinical_fixture()
+    assay = report.panels[0][1][0]
+    heading = ("Revisión sintética de resultados " * 5 + "X" * 91 + " centinela").strip()
+    report.panels = [(heading, [assay] * count)]
+    pdf = tmp_path / "heading.pdf"
+    rows = []
+    pages = generator.render_simple_pdf(report, {"columns": _cols_5()}, pdf, coordinate_pages=rows)
+    assert (pages > 1) == (count > 1)
+    assert sum(len(page["rows"]) for page in rows) == count
+    with closing(pdfium.PdfDocument(pdf)) as doc:
+        for index, layout in enumerate(rows):
+            left, top, _, _ = layout["rows"][0]["bbox"]
+            glyphs = []
+            with closing(doc[index]) as page, closing(page.get_textpage()) as tx:
+                for position in range(tx.count_chars()):
+                    char = chr(pdfium.raw.FPDFText_GetUnicode(tx.raw, position))
+                    if char.isspace() or char == "\x00":
+                        continue
+                    x0, y0, x1, y1 = tx.get_charbox(position)
+                    if (y0 + y1) / 2 > page.get_height() - top:
+                        glyphs.append(char)
+                        assert left <= x0 <= x1 <= page.get_width() - 50
+            assert "".join(glyphs).endswith("".join(heading.split()))
+
+
+
+
+def test_first_table_moves_to_continuation_with_no_orphan_column_headers(tmp_path):
+    from contextlib import closing
+
+    report = clinical_fixture()
+    report.panels = [("X" * 72 * 45, report.panels[0][1])]
+    pdf = tmp_path / "first-table.pdf"
+    rows = []
+    assert generator.render_simple_pdf(report, {}, pdf, coordinate_pages=rows) == 2
+    assert not rows[0]["rows"]
+    assert len(rows[1]["rows"]) == 1
+    with closing(pdfium.PdfDocument(pdf)) as doc, closing(doc[0]) as page, closing(page.get_textpage()) as tx:
+        assert "Prueba" not in tx.get_text_bounded()
+
+def test_impossible_heading_is_not_published(tmp_path):
+    report = clinical_fixture()
+    report.panels = [("Sección " * 5000, report.panels[0][1])]
+    pdf = tmp_path / "impossible.pdf"
+    with pytest.raises(ValueError, match="Section heading and result row"):
+        generator.render_simple_pdf(report, {}, pdf)
+    assert not pdf.exists()
+
+
+def test_unsupported_heading_glyph_has_report_field_and_code_point(tmp_path):
+    report = clinical_fixture()
+    report.panels = [("Sección sintética 🧪", report.panels[0][1])]
+    pdf = tmp_path / "unsupported.pdf"
+    with pytest.raises(ValueError, match=r"RPT_TEST.*section heading.*U\+1F9EA"):
+        generator.render_simple_pdf(report, {}, pdf)
+    assert not pdf.exists()
+    generator.render_simple_pdf(report, {"show_sections": False}, pdf)
 
 def test_color_raster_with_padding_keeps_bgr_channels(tmp_path):
     # Odd pixel width exercises the native PDF bitmap's row stride.

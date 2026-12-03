@@ -1,0 +1,2364 @@
+{
+ "allowlist_schema_version": 1,
+ "entries": {
+  "10466-1": {
+   "LONG_COMMON_NAME": "Anion gap in Serum or Plasma by Calculated.3Ions",
+   "axes": {
+    "component": "Anion gap",
+    "method": "Calculated.3Ions",
+    "property": "SCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope bounds the calculated values; thresholds authored for display; laboratory review pending",
+   "calculation": {
+    "rule": "Na - (Cl + HCO3)",
+    "sources": [
+     "2951-2",
+     "2075-0",
+     "1963-8"
+    ]
+   },
+   "envelope": {
+    "max": "40",
+    "min": "0"
+   },
+   "family": "electrolytes",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "16",
+    "ref_low": "6"
+   },
+   "ucum": "mmol/L"
+  },
+  "11054-4": {
+   "LONG_COMMON_NAME": "Cholesterol in LDL/Cholesterol in HDL [Mass Ratio] in Serum or Plasma",
+   "axes": {
+    "component": "Cholesterol.in LDL/Cholesterol.in HDL",
+    "method": "",
+    "property": "MRto",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope bounds the calculated values; thresholds authored for display; laboratory review pending; the lower threshold sits well below usual values because the v2 display is two-sided while laboratories report this result against an upper limit only",
+   "calculation": {
+    "rule": "LDL / HDL",
+    "sources": [
+     "2089-1",
+     "2085-9"
+    ]
+   },
+   "envelope": {
+    "max": "15.0",
+    "min": "0.1"
+   },
+   "family": "lipids",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "3.5",
+    "ref_low": "0.5"
+   },
+   "ucum": "{ratio}"
+  },
+  "13965-9": {
+   "LONG_COMMON_NAME": "Homocysteine [Moles/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Homocysteine",
+    "method": "",
+    "property": "SCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "80",
+    "min": "2"
+   },
+   "family": "chemistry",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "15",
+    "ref_low": "5"
+   },
+   "ucum": "umol/L"
+  },
+  "14196-0": {
+   "LONG_COMMON_NAME": "Reticulocytes [#/volume] in Blood",
+   "axes": {
+    "component": "Reticulocytes",
+    "method": "",
+    "property": "NCnc",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "envelope bounds the calculated values; thresholds authored for display; laboratory review pending",
+   "calculation": {
+    "rule": "RBC x reticulocytes % x 10",
+    "sources": [
+     "789-8",
+     "17849-1"
+    ]
+   },
+   "envelope": {
+    "max": "1200",
+    "min": "2"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "100",
+    "ref_low": "25"
+   },
+   "ucum": "10*3/uL"
+  },
+  "14338-8": {
+   "LONG_COMMON_NAME": "Prealbumin [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Prealbumin",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "60",
+    "min": "5"
+   },
+   "family": "chemistry",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "40",
+    "ref_low": "20"
+   },
+   "ucum": "mg/dL"
+  },
+  "14804-9": {
+   "LONG_COMMON_NAME": "Lactate dehydrogenase [Enzymatic activity/volume] in Serum or Plasma by Lactate to pyruvate reaction",
+   "axes": {
+    "component": "Lactate dehydrogenase",
+    "method": "Reaction: lactate to pyruvate",
+    "property": "CCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "2000",
+    "min": "60"
+   },
+   "family": "liver",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "225",
+    "ref_low": "135"
+   },
+   "ucum": "U/L"
+  },
+  "14979-9": {
+   "LONG_COMMON_NAME": "aPTT in Platelet poor plasma by Coagulation assay",
+   "axes": {
+    "component": "Coagulation",
+    "method": "Coag.surface induced",
+    "property": "Time",
+    "scale": "Qn",
+    "system": "PPP",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "120",
+    "min": "18"
+   },
+   "family": "coagulation",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "35",
+    "ref_low": "25"
+   },
+   "ucum": "s"
+  },
+  "1742-6": {
+   "LONG_COMMON_NAME": "Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Alanine aminotransferase",
+    "method": "",
+    "property": "CCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "170.0",
+    "min": "2.0"
+   },
+   "family": "liver",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "U/L"
+  },
+  "1751-7": {
+   "LONG_COMMON_NAME": "Albumin [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Albumin",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "8.0",
+    "min": "1.0"
+   },
+   "family": "liver",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "g/dL"
+  },
+  "1759-0": {
+   "LONG_COMMON_NAME": "Albumin/Globulin [Mass Ratio] in Serum or Plasma",
+   "axes": {
+    "component": "Albumin/Globulin",
+    "method": "",
+    "property": "MRto",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope bounds the calculated values; thresholds authored for display; laboratory review pending",
+   "calculation": {
+    "rule": "albumin / (protein - albumin)",
+    "sources": [
+     "2885-2",
+     "1751-7"
+    ]
+   },
+   "envelope": {
+    "max": "5.0",
+    "min": "0.2"
+   },
+   "family": "chemistry",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "2.2",
+    "ref_low": "1.1"
+   },
+   "ucum": "{ratio}"
+  },
+  "17849-1": {
+   "LONG_COMMON_NAME": "Reticulocytes/Erythrocytes in Blood by Automated count",
+   "axes": {
+    "component": "Reticulocytes/Erythrocytes",
+    "method": "Automated count",
+    "property": "NFr",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "15",
+    "min": "0.1"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "2.5",
+    "ref_low": "0.5"
+   },
+   "ucum": "%"
+  },
+  "17856-6": {
+   "LONG_COMMON_NAME": "Hemoglobin A1c/Hemoglobin.total in Blood by HPLC",
+   "axes": {
+    "component": "Hemoglobin A1c/Hemoglobin.total",
+    "method": "HPLC",
+    "property": "MFr",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "15.0",
+    "min": "3.5"
+   },
+   "family": "chemistry",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "5.6",
+    "ref_low": "4"
+   },
+   "ucum": "%"
+  },
+  "17861-6": {
+   "LONG_COMMON_NAME": "Calcium [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Calcium",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "17.0",
+    "min": "3.0"
+   },
+   "family": "electrolytes",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "mg/dL"
+  },
+  "1798-8": {
+   "LONG_COMMON_NAME": "Amylase [Enzymatic activity/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Amylase",
+    "method": "",
+    "property": "CCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "1500",
+    "min": "10"
+   },
+   "family": "chemistry",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "100",
+    "ref_low": "28"
+   },
+   "ucum": "U/L"
+  },
+  "1869-7": {
+   "LONG_COMMON_NAME": "Apolipoprotein A-I [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Apolipoprotein A-I",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "300",
+    "min": "40"
+   },
+   "family": "lipids",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "205",
+    "ref_low": "110"
+   },
+   "ucum": "mg/dL"
+  },
+  "1884-6": {
+   "LONG_COMMON_NAME": "Apolipoprotein B [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Apolipoprotein B",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "250",
+    "min": "20"
+   },
+   "family": "lipids",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "130",
+    "ref_low": "60"
+   },
+   "ucum": "mg/dL"
+  },
+  "19123-9": {
+   "LONG_COMMON_NAME": "Magnesium [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Magnesium",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "4.0",
+    "min": "0.8"
+   },
+   "family": "electrolytes",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "2.2",
+    "ref_low": "1.7"
+   },
+   "ucum": "mg/dL"
+  },
+  "1920-8": {
+   "LONG_COMMON_NAME": "Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Aspartate aminotransferase",
+    "method": "",
+    "property": "CCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "180.0",
+    "min": "2.0"
+   },
+   "family": "liver",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "U/L"
+  },
+  "1963-8": {
+   "LONG_COMMON_NAME": "Bicarbonate [Moles/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Bicarbonate",
+    "method": "",
+    "property": "SCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "45",
+    "min": "8"
+   },
+   "family": "electrolytes",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "29",
+    "ref_low": "22"
+   },
+   "ucum": "mmol/L"
+  },
+  "1968-7": {
+   "LONG_COMMON_NAME": "Bilirubin.direct [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Bilirubin.glucuronidated+Bilirubin.albumin bound",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "8.0",
+    "min": "0.0"
+   },
+   "family": "liver",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "0.3",
+    "ref_low": "0"
+   },
+   "ucum": "mg/dL"
+  },
+  "1975-2": {
+   "LONG_COMMON_NAME": "Bilirubin.total [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Bilirubin",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "4.5",
+    "min": "0.05"
+   },
+   "family": "liver",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "mg/dL"
+  },
+  "1988-5": {
+   "LONG_COMMON_NAME": "C reactive protein [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "C reactive protein",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "300",
+    "min": "0.0"
+   },
+   "family": "inflammation",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "5",
+    "ref_low": "0"
+   },
+   "ucum": "mg/L"
+  },
+  "2028-9": {
+   "LONG_COMMON_NAME": "Carbon dioxide, total [Moles/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Carbon dioxide",
+    "method": "",
+    "property": "SCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope; display thresholds authored for the routine pack (the demo itself is unchanged) so the printed reference and flags agree with the calculated absolute counts and anion gap; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "47.0",
+    "min": "8.0"
+   },
+   "family": "electrolytes",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "29",
+    "ref_low": "22"
+   },
+   "ucum": "mmol/L"
+  },
+  "2075-0": {
+   "LONG_COMMON_NAME": "Chloride [Moles/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Chloride",
+    "method": "",
+    "property": "SCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope; display thresholds authored for the routine pack (the demo itself is unchanged) so the printed reference and flags agree with the calculated absolute counts and anion gap; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "138.0",
+    "min": "72.0"
+   },
+   "family": "electrolytes",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "107",
+    "ref_low": "98"
+   },
+   "ucum": "mmol/L"
+  },
+  "2085-9": {
+   "LONG_COMMON_NAME": "Cholesterol in HDL [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Cholesterol.in HDL",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "130.0",
+    "min": "10.0"
+   },
+   "family": "lipids",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "mg/dL"
+  },
+  "2089-1": {
+   "LONG_COMMON_NAME": "Cholesterol in LDL [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Cholesterol.in LDL",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope; display thresholds authored for the routine pack (the demo itself is unchanged) so the printed reference and flags agree with the calculated absolute counts and anion gap; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "280.0",
+    "min": "10.0"
+   },
+   "family": "lipids",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "130",
+    "ref_low": "70"
+   },
+   "ucum": "mg/dL"
+  },
+  "2093-3": {
+   "LONG_COMMON_NAME": "Cholesterol [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Cholesterol",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "360.0",
+    "min": "45.0"
+   },
+   "family": "lipids",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "mg/dL"
+  },
+  "21000-5": {
+   "LONG_COMMON_NAME": "Erythrocyte distribution width [Entitic volume] by Automated count",
+   "axes": {
+    "component": "Erythrocyte distribution width",
+    "method": "Automated count",
+    "property": "EntVol",
+    "scale": "Qn",
+    "system": "RBC",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "90",
+    "min": "30"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "54",
+    "ref_low": "37"
+   },
+   "ucum": "fL"
+  },
+  "2132-9": {
+   "LONG_COMMON_NAME": "Cobalamin (Vitamin B12) [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Cobalamins",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "2000",
+    "min": "80"
+   },
+   "family": "anemia",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "900",
+    "ref_low": "200"
+   },
+   "ucum": "pg/mL"
+  },
+  "2157-6": {
+   "LONG_COMMON_NAME": "Creatine kinase [Enzymatic activity/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Creatine kinase",
+    "method": "",
+    "property": "CCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "5000",
+    "min": "10"
+   },
+   "family": "chemistry",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "200",
+    "ref_low": "30"
+   },
+   "ucum": "U/L"
+  },
+  "2160-0": {
+   "LONG_COMMON_NAME": "Creatinine [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Creatinine",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "4.0",
+    "min": "0.2"
+   },
+   "family": "kidney",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "mg/dL"
+  },
+  "2161-8": {
+   "LONG_COMMON_NAME": "Creatinine [Mass/volume] in Urine",
+   "axes": {
+    "component": "Creatinine",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Urine",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "500",
+    "min": "5"
+   },
+   "family": "urine",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "300",
+    "ref_low": "20"
+   },
+   "ucum": "mg/dL"
+  },
+  "2276-4": {
+   "LONG_COMMON_NAME": "Ferritin [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Ferritin",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "2000",
+    "min": "3"
+   },
+   "family": "iron",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "300",
+    "ref_low": "12"
+   },
+   "ucum": "ng/mL"
+  },
+  "2284-8": {
+   "LONG_COMMON_NAME": "Folate [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Folate",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "40.0",
+    "min": "1.0"
+   },
+   "family": "anemia",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "20.0",
+    "ref_low": "4.0"
+   },
+   "ucum": "ng/mL"
+  },
+  "2324-2": {
+   "LONG_COMMON_NAME": "Gamma glutamyl transferase [Enzymatic activity/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Gamma glutamyl transferase",
+    "method": "",
+    "property": "CCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored; replaces the v2 CLINICAL_RANGES entry for GGT, which repeats the alkaline phosphatase threshold 44-147 U/L; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "600",
+    "min": "3"
+   },
+   "family": "liver",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "48",
+    "ref_low": "9"
+   },
+   "ucum": "U/L"
+  },
+  "2345-7": {
+   "LONG_COMMON_NAME": "Glucose [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Glucose",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "300.0",
+    "min": "25.0"
+   },
+   "family": "chemistry",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "mg/dL"
+  },
+  "2498-4": {
+   "LONG_COMMON_NAME": "Iron [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Iron",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "400",
+    "min": "10"
+   },
+   "family": "iron",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "193",
+    "ref_low": "33"
+   },
+   "ucum": "ug/dL"
+  },
+  "2500-7": {
+   "LONG_COMMON_NAME": "Iron binding capacity [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Iron binding capacity",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored; replaces the v2 CLINICAL_RANGES entry 200-360 ug/dL, which is not a TIBC range; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "650",
+    "min": "100"
+   },
+   "family": "iron",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "450",
+    "ref_low": "250"
+   },
+   "ucum": "ug/dL"
+  },
+  "2501-5": {
+   "LONG_COMMON_NAME": "Iron binding capacity.unsaturated [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Iron binding capacity.unsaturated",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope bounds the calculated values; thresholds authored for display; laboratory review pending",
+   "calculation": {
+    "rule": "TIBC - iron",
+    "sources": [
+     "2500-7",
+     "2498-4"
+    ]
+   },
+   "envelope": {
+    "max": "600",
+    "min": "1"
+   },
+   "family": "iron",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "370",
+    "ref_low": "110"
+   },
+   "ucum": "ug/dL"
+  },
+  "2571-8": {
+   "LONG_COMMON_NAME": "Triglyceride [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Triglyceride",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "500.0",
+    "min": "10.0"
+   },
+   "family": "lipids",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "mg/dL"
+  },
+  "2692-2": {
+   "LONG_COMMON_NAME": "Osmolality of Serum or Plasma",
+   "axes": {
+    "component": "Observation",
+    "method": "",
+    "property": "Osmol",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "340",
+    "min": "240"
+   },
+   "family": "electrolytes",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "295",
+    "ref_low": "275"
+   },
+   "ucum": "mosm/kg"
+  },
+  "2695-5": {
+   "LONG_COMMON_NAME": "Osmolality of Urine",
+   "axes": {
+    "component": "Observation",
+    "method": "",
+    "property": "Osmol",
+    "scale": "Qn",
+    "system": "Urine",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "1400",
+    "min": "50"
+   },
+   "family": "urine",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "900",
+    "ref_low": "300"
+   },
+   "ucum": "mosm/kg"
+  },
+  "2777-1": {
+   "LONG_COMMON_NAME": "Phosphate [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Phosphate",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "9.0",
+    "min": "0.8"
+   },
+   "family": "electrolytes",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "4.5",
+    "ref_low": "2.5"
+   },
+   "ucum": "mg/dL"
+  },
+  "2823-3": {
+   "LONG_COMMON_NAME": "Potassium [Moles/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Potassium",
+    "method": "",
+    "property": "SCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "7.5",
+    "min": "1.5"
+   },
+   "family": "electrolytes",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "mmol/L"
+  },
+  "2828-2": {
+   "LONG_COMMON_NAME": "Potassium [Moles/volume] in Urine",
+   "axes": {
+    "component": "Potassium",
+    "method": "",
+    "property": "SCnc",
+    "scale": "Qn",
+    "system": "Urine",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "200",
+    "min": "5"
+   },
+   "family": "urine",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "125",
+    "ref_low": "25"
+   },
+   "ucum": "mmol/L"
+  },
+  "2885-2": {
+   "LONG_COMMON_NAME": "Protein [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Protein",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "14.0",
+    "min": "2.0"
+   },
+   "family": "liver",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "g/dL"
+  },
+  "2951-2": {
+   "LONG_COMMON_NAME": "Sodium [Moles/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Sodium",
+    "method": "",
+    "property": "SCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "170.0",
+    "min": "105.0"
+   },
+   "family": "electrolytes",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "mmol/L"
+  },
+  "2955-3": {
+   "LONG_COMMON_NAME": "Sodium [Moles/volume] in Urine",
+   "axes": {
+    "component": "Sodium",
+    "method": "",
+    "property": "SCnc",
+    "scale": "Qn",
+    "system": "Urine",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "300",
+    "min": "5"
+   },
+   "family": "urine",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "220",
+    "ref_low": "40"
+   },
+   "ucum": "mmol/L"
+  },
+  "3016-3": {
+   "LONG_COMMON_NAME": "Thyrotropin [Units/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Thyrotropin",
+    "method": "",
+    "property": "ACnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "50",
+    "min": "0.01"
+   },
+   "family": "thyroid",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "4.2",
+    "ref_low": "0.27"
+   },
+   "ucum": "m[IU]/L"
+  },
+  "3024-7": {
+   "LONG_COMMON_NAME": "Thyroxine (T4) free [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Thyroxine.free",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "4.0",
+    "min": "0.3"
+   },
+   "family": "thyroid",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "1.7",
+    "ref_low": "0.93"
+   },
+   "ucum": "ng/dL"
+  },
+  "30341-2": {
+   "LONG_COMMON_NAME": "Erythrocyte [Sedimentation Rate] in Blood",
+   "axes": {
+    "component": "Erythrocyte",
+    "method": "",
+    "property": "Sedimentation Rate",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "120",
+    "min": "0"
+   },
+   "family": "inflammation",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "20",
+    "ref_low": "0"
+   },
+   "ucum": "mm/h"
+  },
+  "3040-3": {
+   "LONG_COMMON_NAME": "Lipase [Enzymatic activity/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Triacylglycerol lipase",
+    "method": "",
+    "property": "CCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "2000",
+    "min": "5"
+   },
+   "family": "chemistry",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "60",
+    "ref_low": "13"
+   },
+   "ucum": "U/L"
+  },
+  "3051-0": {
+   "LONG_COMMON_NAME": "Triiodothyronine (T3) Free [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Triiodothyronine.free",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "10.0",
+    "min": "1.0"
+   },
+   "family": "thyroid",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "4.4",
+    "ref_low": "2"
+   },
+   "ucum": "pg/mL"
+  },
+  "3084-1": {
+   "LONG_COMMON_NAME": "Urate [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Urate",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "15.0",
+    "min": "1.0"
+   },
+   "family": "kidney",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "7.0",
+    "ref_low": "3.0"
+   },
+   "ucum": "mg/dL"
+  },
+  "3094-0": {
+   "LONG_COMMON_NAME": "Urea nitrogen [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Urea nitrogen",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "55.0",
+    "min": "2.0"
+   },
+   "family": "kidney",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "mg/dL"
+  },
+  "3097-3": {
+   "LONG_COMMON_NAME": "Urea nitrogen/Creatinine [Mass Ratio] in Serum or Plasma",
+   "axes": {
+    "component": "Urea nitrogen/Creatinine",
+    "method": "",
+    "property": "MRto",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope bounds the calculated values; thresholds authored for display; laboratory review pending",
+   "calculation": {
+    "rule": "BUN / creatinine",
+    "sources": [
+     "3094-0",
+     "2160-0"
+    ]
+   },
+   "envelope": {
+    "max": "100",
+    "min": "1"
+   },
+   "family": "kidney",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "20",
+    "ref_low": "10"
+   },
+   "ucum": "mg/mg{creat}"
+  },
+  "32207-3": {
+   "LONG_COMMON_NAME": "Platelet distribution width [Entitic volume] in Blood by Automated count",
+   "axes": {
+    "component": "Platelet distribution width",
+    "method": "Automated count",
+    "property": "EntVol",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "25.0",
+    "min": "6.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "17.0",
+    "ref_low": "9.0"
+   },
+   "ucum": "fL"
+  },
+  "3255-7": {
+   "LONG_COMMON_NAME": "Fibrinogen [Mass/volume] in Platelet poor plasma by Coagulation assay",
+   "axes": {
+    "component": "Fibrinogen",
+    "method": "Coag",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "PPP",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "900",
+    "min": "80"
+   },
+   "family": "coagulation",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "400",
+    "ref_low": "200"
+   },
+   "ucum": "mg/dL"
+  },
+  "32623-1": {
+   "LONG_COMMON_NAME": "Platelet [Entitic mean volume] in Blood by Automated count",
+   "axes": {
+    "component": "Platelet",
+    "method": "Automated count",
+    "property": "EntMeanVol",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "15.0",
+    "min": "5.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "10.4",
+    "ref_low": "7.4"
+   },
+   "ucum": "fL"
+  },
+  "33863-2": {
+   "LONG_COMMON_NAME": "Cystatin C [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Cystatin C",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "6.0",
+    "min": "0.3"
+   },
+   "family": "kidney",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "1.0",
+    "ref_low": "0.6"
+   },
+   "ucum": "mg/L"
+  },
+  "43396-1": {
+   "LONG_COMMON_NAME": "Cholesterol non HDL [Mass/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Cholesterol.non HDL",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope bounds the calculated values; thresholds authored for display; laboratory review pending; the lower threshold sits well below usual values because the v2 display is two-sided while laboratories report this result against an upper limit only",
+   "calculation": {
+    "rule": "total cholesterol - HDL",
+    "sources": [
+     "2093-3",
+     "2085-9"
+    ]
+   },
+   "envelope": {
+    "max": "400",
+    "min": "10"
+   },
+   "family": "lipids",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "159",
+    "ref_low": "60"
+   },
+   "ucum": "mg/dL"
+  },
+  "4544-3": {
+   "LONG_COMMON_NAME": "Hematocrit [Volume Fraction] of Blood by Automated count",
+   "axes": {
+    "component": "Erythrocyte/Blood",
+    "method": "Automated count",
+    "property": "VFr",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "70.0",
+    "min": "20.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "%"
+  },
+  "51637-7": {
+   "LONG_COMMON_NAME": "Plateletcrit [Volume Fraction] in Blood",
+   "axes": {
+    "component": "Plateletcrit",
+    "method": "",
+    "property": "VFr",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "envelope and thresholds authored as synthetic sampling values centred on typical adult results; not a reference interval; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "1.0",
+    "min": "0.05"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "0.35",
+    "ref_low": "0.17"
+   },
+   "ucum": "%"
+  },
+  "5902-2": {
+   "LONG_COMMON_NAME": "Prothrombin time (PT)",
+   "axes": {
+    "component": "Coagulation",
+    "method": "Coag.tissue factor induced",
+    "property": "Time",
+    "scale": "Qn",
+    "system": "PPP",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "40.0",
+    "min": "9.0"
+   },
+   "family": "coagulation",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "13.5",
+    "ref_low": "11"
+   },
+   "ucum": "s"
+  },
+  "5905-5": {
+   "LONG_COMMON_NAME": "Monocytes/Leukocytes in Blood by Automated count",
+   "axes": {
+    "component": "Monocytes/Leukocytes",
+    "method": "Automated count",
+    "property": "NFr",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope; display thresholds authored for the routine pack (the demo itself is unchanged) so the printed reference and flags agree with the calculated absolute counts and anion gap; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "19.0",
+    "min": "1.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "10",
+    "ref_low": "2"
+   },
+   "ucum": "%"
+  },
+  "6301-6": {
+   "LONG_COMMON_NAME": "INR in Platelet poor plasma by Coagulation assay",
+   "axes": {
+    "component": "Coagulation",
+    "method": "Coag.tissue factor induced.INR",
+    "property": "RelTime",
+    "scale": "Qn",
+    "system": "PPP",
+    "time": "Pt"
+   },
+   "basis": "envelope authored; thresholds from the v2 runtime's CLINICAL_RANGES simulation threshold",
+   "calculation": null,
+   "envelope": {
+    "max": "6.0",
+    "min": "0.7"
+   },
+   "family": "coagulation",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "1.2",
+    "ref_low": "0.8"
+   },
+   "ucum": "{INR}"
+  },
+  "6690-2": {
+   "LONG_COMMON_NAME": "Leukocytes [#/volume] in Blood by Automated count",
+   "axes": {
+    "component": "Leukocytes",
+    "method": "Automated count",
+    "property": "NCnc",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "18.0",
+    "min": "2.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "10*3/uL"
+  },
+  "6768-6": {
+   "LONG_COMMON_NAME": "Alkaline phosphatase [Enzymatic activity/volume] in Serum or Plasma",
+   "axes": {
+    "component": "Alkaline phosphatase",
+    "method": "",
+    "property": "CCnc",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "320.0",
+    "min": "10.0"
+   },
+   "family": "liver",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "U/L"
+  },
+  "704-7": {
+   "LONG_COMMON_NAME": "Basophils [#/volume] in Blood by Automated count",
+   "axes": {
+    "component": "Basophils",
+    "method": "Automated count",
+    "property": "NCnc",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "envelope bounds the calculated values; thresholds authored for display; laboratory review pending",
+   "calculation": {
+    "rule": "WBC x basophils % / 100",
+    "sources": [
+     "6690-2",
+     "706-2"
+    ]
+   },
+   "envelope": {
+    "max": "3",
+    "min": "0.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "0.2",
+    "ref_low": "0.0"
+   },
+   "ucum": "10*3/uL"
+  },
+  "706-2": {
+   "LONG_COMMON_NAME": "Basophils/Leukocytes in Blood by Automated count",
+   "axes": {
+    "component": "Basophils/Leukocytes",
+    "method": "Automated count",
+    "property": "NFr",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope; display thresholds authored for the routine pack (the demo itself is unchanged) so the printed reference and flags agree with the calculated absolute counts and anion gap; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "4.0",
+    "min": "0.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "1",
+    "ref_low": "0"
+   },
+   "ucum": "%"
+  },
+  "711-2": {
+   "LONG_COMMON_NAME": "Eosinophils [#/volume] in Blood by Automated count",
+   "axes": {
+    "component": "Eosinophils",
+    "method": "Automated count",
+    "property": "NCnc",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "envelope bounds the calculated values; thresholds authored for display; laboratory review pending",
+   "calculation": {
+    "rule": "WBC x eosinophils % / 100",
+    "sources": [
+     "6690-2",
+     "713-8"
+    ]
+   },
+   "envelope": {
+    "max": "10",
+    "min": "0.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "0.5",
+    "ref_low": "0.0"
+   },
+   "ucum": "10*3/uL"
+  },
+  "713-8": {
+   "LONG_COMMON_NAME": "Eosinophils/Leukocytes in Blood by Automated count",
+   "axes": {
+    "component": "Eosinophils/Leukocytes",
+    "method": "Automated count",
+    "property": "NFr",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope; display thresholds authored for the routine pack (the demo itself is unchanged) so the printed reference and flags agree with the calculated absolute counts and anion gap; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "12.0",
+    "min": "0.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "5",
+    "ref_low": "0.5"
+   },
+   "ucum": "%"
+  },
+  "718-7": {
+   "LONG_COMMON_NAME": "Hemoglobin [Mass/volume] in Blood",
+   "axes": {
+    "component": "Hemoglobin",
+    "method": "",
+    "property": "MCnc",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "22.0",
+    "min": "7.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "g/dL"
+  },
+  "731-0": {
+   "LONG_COMMON_NAME": "Lymphocytes [#/volume] in Blood by Automated count",
+   "axes": {
+    "component": "Lymphocytes",
+    "method": "Automated count",
+    "property": "NCnc",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "envelope bounds the calculated values; thresholds authored for display; laboratory review pending",
+   "calculation": {
+    "rule": "WBC x lymphocytes % / 100",
+    "sources": [
+     "6690-2",
+     "736-9"
+    ]
+   },
+   "envelope": {
+    "max": "40",
+    "min": "0.05"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "4.8",
+    "ref_low": "1.0"
+   },
+   "ucum": "10*3/uL"
+  },
+  "736-9": {
+   "LONG_COMMON_NAME": "Lymphocytes/Leukocytes in Blood by Automated count",
+   "axes": {
+    "component": "Lymphocytes/Leukocytes",
+    "method": "Automated count",
+    "property": "NFr",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope; display thresholds authored for the routine pack (the demo itself is unchanged) so the printed reference and flags agree with the calculated absolute counts and anion gap; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "68.0",
+    "min": "6.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "45",
+    "ref_low": "20"
+   },
+   "ucum": "%"
+  },
+  "742-7": {
+   "LONG_COMMON_NAME": "Monocytes [#/volume] in Blood by Automated count",
+   "axes": {
+    "component": "Monocytes",
+    "method": "Automated count",
+    "property": "NCnc",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "envelope bounds the calculated values; thresholds authored for display; laboratory review pending",
+   "calculation": {
+    "rule": "WBC x monocytes % / 100",
+    "sources": [
+     "6690-2",
+     "5905-5"
+    ]
+   },
+   "envelope": {
+    "max": "10",
+    "min": "0.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "1.0",
+    "ref_low": "0.2"
+   },
+   "ucum": "10*3/uL"
+  },
+  "751-8": {
+   "LONG_COMMON_NAME": "Neutrophils [#/volume] in Blood by Automated count",
+   "axes": {
+    "component": "Neutrophils",
+    "method": "Automated count",
+    "property": "NCnc",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "envelope bounds the calculated values; thresholds authored for display; laboratory review pending",
+   "calculation": {
+    "rule": "WBC x neutrophils % / 100",
+    "sources": [
+     "6690-2",
+     "770-8"
+    ]
+   },
+   "envelope": {
+    "max": "60",
+    "min": "0.05"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "7.7",
+    "ref_low": "1.8"
+   },
+   "ucum": "10*3/uL"
+  },
+  "770-8": {
+   "LONG_COMMON_NAME": "Neutrophils/Leukocytes in Blood by Automated count",
+   "axes": {
+    "component": "Neutrophils/Leukocytes",
+    "method": "Automated count",
+    "property": "NFr",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope; display thresholds authored for the routine pack (the demo itself is unchanged) so the printed reference and flags agree with the calculated absolute counts and anion gap; laboratory review pending",
+   "calculation": null,
+   "envelope": {
+    "max": "88.0",
+    "min": "15.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "75",
+    "ref_low": "40"
+   },
+   "ucum": "%"
+  },
+  "777-3": {
+   "LONG_COMMON_NAME": "Platelets [#/volume] in Blood by Automated count",
+   "axes": {
+    "component": "Platelets",
+    "method": "Automated count",
+    "property": "NCnc",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "700.0",
+    "min": "45.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "10*3/uL"
+  },
+  "785-6": {
+   "LONG_COMMON_NAME": "MCH [Entitic mass] by Automated count",
+   "axes": {
+    "component": "Hemoglobin",
+    "method": "Automated count",
+    "property": "EntMass",
+    "scale": "Qn",
+    "system": "RBC",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": {
+    "rule": "v2 engine: MCH = HGB / RBC x 10",
+    "sources": [
+     "718-7",
+     "789-8"
+    ]
+   },
+   "envelope": {
+    "max": "48.0",
+    "min": "16.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "pg"
+  },
+  "786-4": {
+   "LONG_COMMON_NAME": "MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count",
+   "axes": {
+    "component": "Hemoglobin",
+    "method": "Automated count",
+    "property": "EntMCnc",
+    "scale": "Qn",
+    "system": "RBC",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": {
+    "rule": "v2 engine: MCHC = HGB / HCT x 100",
+    "sources": [
+     "718-7",
+     "4544-3"
+    ]
+   },
+   "envelope": {
+    "max": "48.0",
+    "min": "20.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "g/dL"
+  },
+  "787-2": {
+   "LONG_COMMON_NAME": "MCV [Entitic mean volume] in Red Blood Cells by Automated count",
+   "axes": {
+    "component": "Observation",
+    "method": "Automated count",
+    "property": "EntMeanVol",
+    "scale": "Qn",
+    "system": "RBC",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": {
+    "rule": "v2 engine: MCV = HCT / RBC x 10",
+    "sources": [
+     "4544-3",
+     "789-8"
+    ]
+   },
+   "envelope": {
+    "max": "135.0",
+    "min": "55.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "fL"
+  },
+  "788-0": {
+   "LONG_COMMON_NAME": "Erythrocyte [DistWidth] in Blood by Automated count",
+   "axes": {
+    "component": "Erythrocyte",
+    "method": "Automated count",
+    "property": "DistWidth",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "24.0",
+    "min": "6.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "%"
+  },
+  "789-8": {
+   "LONG_COMMON_NAME": "Erythrocytes [#/volume] in Blood by Automated count",
+   "axes": {
+    "component": "Erythrocytes",
+    "method": "Automated count",
+    "property": "NCnc",
+    "scale": "Qn",
+    "system": "Bld",
+    "time": "Pt"
+   },
+   "basis": "repository demo fixture envelope (approved quickstart); display thresholds unchanged from the v2 runtime",
+   "calculation": null,
+   "envelope": {
+    "max": "8.0",
+    "min": "2.0"
+   },
+   "family": "hematology",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": null,
+   "ucum": "10*6/uL"
+  },
+  "9830-1": {
+   "LONG_COMMON_NAME": "Cholesterol.total/Cholesterol in HDL [Mass Ratio] in Serum or Plasma",
+   "axes": {
+    "component": "Cholesterol.total/Cholesterol.in HDL",
+    "method": "",
+    "property": "MRto",
+    "scale": "Qn",
+    "system": "Ser/Plas",
+    "time": "Pt"
+   },
+   "basis": "envelope bounds the calculated values; thresholds authored for display; laboratory review pending; the lower threshold sits well below usual values because the v2 display is two-sided while laboratories report this result against an upper limit only",
+   "calculation": {
+    "rule": "total cholesterol / HDL",
+    "sources": [
+     "2093-3",
+     "2085-9"
+    ]
+   },
+   "envelope": {
+    "max": "20.0",
+    "min": "1.0"
+   },
+   "family": "lipids",
+   "result_kind": "quantity",
+   "review": "engineering review 2026-11-30; laboratory review pending",
+   "thresholds": {
+    "ref_high": "5.0",
+    "ref_low": "1.5"
+   },
+   "ucum": "{ratio}"
+  }
+ },
+ "loinc_version": "2.82",
+ "pack_id": "routine-es-d4",
+ "pack_revision": 1,
+ "panels": [
+  {
+   "id": "formula_leucocitaria",
+   "members": [
+    "6690-2",
+    "770-8",
+    "736-9",
+    "5905-5",
+    "713-8",
+    "706-2",
+    "751-8",
+    "731-0",
+    "742-7",
+    "711-2",
+    "704-7"
+   ],
+   "name_en": "Leukocyte differential",
+   "name_es": "Formula Leucocitaria",
+   "required": [
+    "6690-2"
+   ]
+  },
+  {
+   "id": "hemograma_ampliado",
+   "members": [
+    "789-8",
+    "21000-5",
+    "32207-3",
+    "51637-7",
+    "17849-1",
+    "14196-0"
+   ],
+   "name_en": "Extended blood count",
+   "name_es": "Hemograma Ampliado",
+   "required": [
+    "789-8"
+   ]
+  },
+  {
+   "id": "ionograma",
+   "members": [
+    "2951-2",
+    "2823-3",
+    "2075-0",
+    "1963-8",
+    "10466-1",
+    "2692-2"
+   ],
+   "name_en": "Electrolytes",
+   "name_es": "Ionograma",
+   "required": [
+    "2951-2"
+   ]
+  },
+  {
+   "id": "proteinas",
+   "members": [
+    "2885-2",
+    "1751-7",
+    "1759-0",
+    "14338-8"
+   ],
+   "name_en": "Proteins",
+   "name_es": "Proteinas",
+   "required": [
+    "2885-2"
+   ]
+  },
+  {
+   "id": "perfil_renal_ampliado",
+   "members": [
+    "3094-0",
+    "2160-0",
+    "3097-3",
+    "3084-1",
+    "33863-2"
+   ],
+   "name_en": "Extended renal profile",
+   "name_es": "Perfil Renal Ampliado",
+   "required": [
+    "2160-0"
+   ]
+  },
+  {
+   "id": "perfil_lipidico_ampliado",
+   "members": [
+    "2093-3",
+    "2085-9",
+    "2089-1",
+    "2571-8",
+    "43396-1",
+    "9830-1",
+    "11054-4",
+    "1884-6",
+    "1869-7"
+   ],
+   "name_en": "Extended lipid profile",
+   "name_es": "Perfil Lipidico Ampliado",
+   "required": [
+    "2093-3"
+   ]
+  },
+  {
+   "id": "estudio_anemia",
+   "members": [
+    "2498-4",
+    "2500-7",
+    "2501-5",
+    "2276-4",
+    "2132-9",
+    "2284-8"
+   ],
+   "name_en": "Anemia studies",
+   "name_es": "Estudio de Anemia",
+   "required": [
+    "2498-4"
+   ]
+  },
+  {
+   "id": "bioquimica_complementaria",
+   "members": [
+    "14804-9",
+    "13965-9"
+   ],
+   "name_en": "Additional chemistry",
+   "name_es": "Bioquimica Complementaria",
+   "required": []
+  },
+  {
+   "id": "coagulacion_basica",
+   "members": [
+    "5902-2",
+    "6301-6",
+    "14979-9",
+    "3255-7"
+   ],
+   "name_en": "Basic coagulation",
+   "name_es": "Coagulacion Basica",
+   "required": [
+    "5902-2"
+   ]
+  },
+  {
+   "id": "orina_bioquimica",
+   "members": [
+    "2161-8",
+    "2955-3",
+    "2828-2",
+    "2695-5"
+   ],
+   "name_en": "Urine chemistry",
+   "name_es": "Bioquimica en Orina",
+   "required": [
+    "2161-8"
+   ]
+  }
+ ],
+ "review_date": "2026-11-30",
+ "reviewed_exclusions": {
+  "10834-0": "calculated globulin; no engine formula",
+  "10835-7": "lipoprotein(a) concentrates near zero; the v2 sampler's symmetric threshold model cannot represent it",
+  "13457-7": "calculated LDL; one LDL code per report (method-unspecified 2089-1 admitted)",
+  "13458-5": "calculated VLDL; no engine formula",
+  "13536-8": "globulin (plasma) is calculated in routine practice; no engine formula",
+  "14749-6": "glucose substance concentration; one reporting convention per component (mass 2345-7 admitted)",
+  "14798-3": "iron substance concentration; one reporting convention per component (mass 2498-4 admitted)",
+  "14801-5": "iron saturation is calculated; no engine formula",
+  "14957-5": "urine microalbumin concentrates near zero; no reviewed sampling policy",
+  "1754-1": "urine albumin in g/dL concentrates near zero; no reviewed sampling policy",
+  "18262-6": "direct LDL; one LDL code per report (method-unspecified 2089-1 admitted)",
+  "1863-0": "anion gap with potassium; no engine formula",
+  "1871-3": "apolipoprotein B-100 duplicates apolipoprotein B 1884-6",
+  "1978-6": "urine bilirubin is reported by dipstick as an ordinal result in routine urinalysis; no ordinal policy",
+  "2000-8": "calcium substance concentration; one reporting convention per component (mass 17861-6 admitted)",
+  "2091-7": "VLDL cholesterol is calculated in routine practice; no engine formula",
+  "22674-6": "transferrin substance concentration; TIBC convention admitted",
+  "2336-6": "globulin (serum) is calculated from Ser/Plas protein and albumin; specimen axes differ, no engine formula",
+  "2502-3": "iron saturation is calculated; no engine formula",
+  "2532-0": "LDH 2532-0 is DISCOURAGED in 2.82; the active method-specific 14804-9 is admitted instead",
+  "2756-5": "urine pH 2756-5 is semi-quantitative (SemiQn); no reviewed ordinal reporting policy",
+  "2888-6": "urine protein in g/dL concentrates near zero; no reviewed sampling policy",
+  "2965-2": "urine specific gravity 2965-2 has no example UCUM unit in 2.82",
+  "3026-2": "total thyroxine; the built-in thyroid panel reports TSH, free T4 and free T3",
+  "3034-6": "transferrin; one iron-binding convention per report (TIBC 2500-7, as in the built-in iron panel)",
+  "30391-7": "urine erythrocytes per microlitre concentrate near zero; no reviewed sampling policy",
+  "30405-5": "urine leukocytes per microlitre concentrate near zero; no reviewed sampling policy",
+  "30522-7": "high-sensitivity CRP duplicates CRP 1988-5 in one report",
+  "3053-6": "total triiodothyronine; the built-in thyroid panel reports TSH, free T4 and free T3",
+  "3091-6": "urea; one urea convention per report (urea nitrogen 3094-0 in the demo); the engine does not link them",
+  "3107-0": "urine urobilinogen is reported by dipstick as an ordinal result in routine urinalysis; no ordinal policy",
+  "3173-2": "aPTT in whole blood; aPTT is reported on platelet-poor plasma (14979-9 admitted)",
+  "33037-3": "anion gap (calculated, unspecified ions); 10466-1 with its engine formula admitted",
+  "34714-6": "INR in whole blood (point of care); plasma INR 6301-6 admitted",
+  "4542-8": "haptoglobin 4542-8 is not present in the pinned 2.82 table",
+  "4548-4": "method-unspecified HbA1c; the built-in diabetes panel uses HPLC 17856-6 (one HbA1c code per report)",
+  "48058-2": "D-dimer DDU: assay-dependent unit convention needs a reviewed assay policy",
+  "48065-7": "D-dimer FEU: assay-dependent unit convention needs a reviewed assay policy",
+  "48066-5": "D-dimer DDU: assay-dependent unit convention needs a reviewed assay policy",
+  "798-9": "urine erythrocytes per microlitre concentrate near zero; no reviewed sampling policy",
+  "9318-7": "urine albumin/creatinine is calculated; urine albumin not admitted"
+ },
+ "rights": {
+  "loinc": "LOINC codes, names and axes from LOINC 2.82 under the LOINC License 5.8 (notices bundled)",
+  "values": "envelopes, thresholds, panels and review notes are project-authored synthetic values"
+ },
+ "status": "engineering-reviewed draft; laboratory-medicine review pending; not for clinical use"
+}

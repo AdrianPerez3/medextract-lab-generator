@@ -1,0 +1,170 @@
+{
+  "calibration_schema_version": 1,
+  "compositions": {
+    "leukocyte_differential": {
+      "achieved_exact_percentiles": {
+        "female": {
+          "5905-5": {
+            "achieved": [
+              3.3157,
+              11.9568
+            ],
+            "target": [
+              3.3,
+              11.9
+            ]
+          },
+          "706-2": {
+            "achieved": [
+              0.0502,
+              2.5119
+            ],
+            "target": [
+              0.05,
+              2.5
+            ]
+          },
+          "713-8": {
+            "achieved": [
+              0.6029,
+              7.6363
+            ],
+            "target": [
+              0.6,
+              7.6
+            ]
+          },
+          "736-9": {
+            "achieved": [
+              16.3777,
+              48.7312
+            ],
+            "target": [
+              16.3,
+              48.5
+            ]
+          },
+          "770-8": {
+            "achieved": [
+              40.4922,
+              75.759
+            ],
+            "target": [
+              40.3,
+              75.4
+            ]
+          }
+        },
+        "male": {
+          "5905-5": {
+            "achieved": [
+              3.8145,
+              12.9494
+            ],
+            "target": [
+              3.8,
+              12.9
+            ]
+          },
+          "706-2": {
+            "achieved": [
+              0.0502,
+              2.7103
+            ],
+            "target": [
+              0.05,
+              2.7
+            ]
+          },
+          "713-8": {
+            "achieved": [
+              0.6023,
+              8.4322
+            ],
+            "target": [
+              0.6,
+              8.4
+            ]
+          },
+          "736-9": {
+            "achieved": [
+              16.0612,
+              51.4964
+            ],
+            "target": [
+              16.0,
+              51.3
+            ]
+          },
+          "770-8": {
+            "achieved": [
+              36.3386,
+              75.5882
+            ],
+            "target": [
+              36.2,
+              75.3
+            ]
+          }
+        }
+      },
+      "parameters": {
+        "female": {
+          "5905-5": {
+            "mu": 0.020506,
+            "sigma": 0.21235
+          },
+          "706-2": {
+            "mu": -2.777394,
+            "sigma": 1.011865
+          },
+          "713-8": {
+            "mu": -1.036608,
+            "sigma": 0.614792
+          },
+          "736-9": {
+            "mu": 1.560271,
+            "sigma": 0.279031
+          },
+          "770-8": {
+            "mu": 2.233225,
+            "sigma": 0.215912
+          }
+        },
+        "male": {
+          "5905-5": {
+            "mu": 0.083236,
+            "sigma": 0.189667
+          },
+          "706-2": {
+            "mu": -2.741375,
+            "sigma": 1.047653
+          },
+          "713-8": {
+            "mu": -1.014109,
+            "sigma": 0.66568
+          },
+          "736-9": {
+            "mu": 1.536374,
+            "sigma": 0.294016
+          },
+          "770-8": {
+            "mu": 2.135874,
+            "sigma": 0.335321
+          }
+        }
+      }
+    }
+  },
+  "fit": {
+    "draws": 200000,
+    "iterations": 120,
+    "seed": 13,
+    "visit_replicates": 4
+  },
+  "method": "per-sex fixed-point fit of log-ratio location and spread on common random numbers (numpy PCG64), damped location step, spread scaled by the log-width ratio; zero lower targets fitted at half a reporting quantum; set points outside the supports rejected and each visit takes its first reportable noise replicate, as the sampler does",
+  "model_id": "coherent-adult-routine",
+  "model_revision": 1,
+  "policy_sha256": "3bb344c38bc239e7e9ec25ccb1ef9ee138ac98d95b42e025c345373c53a2664e",
+  "synthetic_assumption": true
+}

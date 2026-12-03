@@ -10,6 +10,7 @@ import csv
 import hashlib
 import json
 import re
+import sys
 import unicodedata
 from pathlib import Path
 
@@ -92,7 +93,7 @@ def variant_names(row, single_timepoint):
     return names(*variant_candidates(row, single_timepoint))
 
 
-def build(release, ranges, output):
+def build(release, ranges, output, *, include_axes=False):
     codes = set(json.loads(ranges.read_text()))
     for name, digest in DIGESTS.items():
         with (release / name).open("rb") as source:
@@ -123,6 +124,11 @@ def build(release, ranges, output):
                 terms[code] = {"names": {"en": labels}, "units": sorted({
                     s.strip() for s in r["EXAMPLE_UCUM_UNITS"].split(";") if s.strip()
                 }), "scale": r["SCALE_TYP"], "property": r["PROPERTY"]}
+                if include_axes:
+                    terms[code].update(component=r["COMPONENT"], time=r["TIME_ASPCT"], specimen=r["SYSTEM"],
+                                       method=r["METHOD_TYP"], status=r["STATUS"], order_obs=r["ORDER_OBS"],
+                                       class_type=r["CLASSTYPE"], panel_type=r["PanelType"],
+                                       official_display=labels[0])
     for region, name in VARIANTS.items():
         with (release / name).open(encoding="utf-8-sig", newline="") as f:
             for r in csv.DictReader(f):
@@ -136,6 +142,10 @@ def build(release, ranges, output):
                     if labels:
                         terms[r["LOINC_NUM"]]["names"][region] = labels
     remove_ambiguous_names(terms, owners)
+    if include_axes:
+        for term in terms.values():
+            if "en" in term["names"]:
+                term["official_display"] = term["names"]["en"][0]
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8", newline="\n") as f:
         f.write('{"version":"2.82","source_sha256":')
@@ -148,10 +158,52 @@ def build(release, ranges, output):
         f.write("\n}}\n")
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release", type=Path, required=True)
-    parser.add_argument("--ranges", type=Path, default=ROOT / "src/paddle_ocr/dictionaries/data/reference_ranges.json")
-    parser.add_argument("--output", type=Path, default=OUTPUT)
-    args = parser.parse_args()
-    build(args.release, args.ranges, args.output)
+    parser.add_argument("--ranges", type=Path)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--data-dir", type=Path, help="Input directory for compiled pack mode")
+    parser.add_argument("--output-pack", type=Path, help="Publish a compiled local terminology pack")
+    parser.add_argument("--exclusions", type=Path, help="JSON object mapping requested codes to exclusion reasons")
+    parser.add_argument("--include-heuristic-numerics", action="store_true", help="Compile an extended simulation pack")
+    parser.add_argument("--profile", choices=("routine",), help="Compile the reviewed routine allowlist (D4) as a pack")
+    parser.add_argument("--allowlist", type=Path, help="Reviewed routine allowlist (default: the bundled one)")
+    args = parser.parse_args(argv)
+    if args.profile == "routine":
+        if args.output_pack is None or any(value is not None for value in (args.data_dir, args.ranges, args.output,
+                                                                             args.exclusions)) \
+                or args.include_heuristic_numerics:
+            parser.error("--profile routine requires --output-pack and excludes the other input options")
+        from .routine_pack import ALLOWLIST_PATH, build_routine_pack
+        try:
+            receipt = build_routine_pack(args.release, args.allowlist or ALLOWLIST_PATH, args.output_pack)
+        except (OSError, ValueError) as exc:
+            print(f"Routine pack error: {exc}", file=sys.stderr)
+            return 2
+        print(f"Compiled routine pack: {receipt['admitted_count']} admitted, {receipt['excluded_count']} excluded at "
+              f"admission, to {args.output_pack}")
+        return 0
+    if args.allowlist is not None:
+        parser.error("--allowlist requires --profile routine")
+    if args.output_pack is not None:
+        if args.data_dir is None or args.ranges is not None or args.output is not None:
+            parser.error("--output-pack requires --data-dir and excludes --ranges and --output")
+        from scripts.lib.input_pack import compile_pack
+        try:
+            receipt = compile_pack(args.release, args.data_dir, args.output_pack, exclusions=args.exclusions,
+                                   include_heuristic_numerics=args.include_heuristic_numerics)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        print(f"Compiled {receipt['admitted_count']} admitted and {receipt['excluded_count']} excluded codes to {args.output_pack}")
+    else:
+        if args.data_dir is not None or args.exclusions is not None or args.include_heuristic_numerics:
+            parser.error("--data-dir, --exclusions and --include-heuristic-numerics require --output-pack")
+        build(args.release, args.ranges or ROOT / "src/paddle_ocr/dictionaries/data/reference_ranges.json",
+              args.output or OUTPUT)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,940 @@
+{
+  "commit": "cedb3969",
+  "commit_sha": "cedb3969e02c92c53585626b121a2d4f0dbfc328",
+  "fixture_schema_version": 3,
+  "generator": "python -B scripts/lib/legacy_cli.py --commit cedb3969 --output scripts/lib/fixtures/legacy_cli_cedb3969.json",
+  "python": "3.11.9",
+  "scripts": {
+    "generate_complete_synthetic.py": {
+      "--coordinates": {
+        "action": "store_true",
+        "choices": null,
+        "const": true,
+        "default": false,
+        "dest": "coordinates",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--count": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": 1000,
+        "dest": "count",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      "--data-dir": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": {
+          "root_path": "src/paddle_ocr/dictionaries/data"
+        },
+        "dest": "data_dir",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "pathlib.Path"
+      },
+      "--dpi": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": 300,
+        "dest": "dpi",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      "--dpo": {
+        "action": "BooleanOptionalAction",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "dpo",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--european": {
+        "action": "BooleanOptionalAction",
+        "choices": null,
+        "const": null,
+        "default": true,
+        "dest": "european",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--format": {
+        "action": "store",
+        "choices": [
+          "pdf",
+          "jpg",
+          "both"
+        ],
+        "const": null,
+        "default": "both",
+        "dest": "format",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      "--grpo": {
+        "action": "BooleanOptionalAction",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "grpo",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--help": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--include-heuristic-numerics": {
+        "action": "store_true",
+        "choices": null,
+        "const": true,
+        "default": false,
+        "dest": "include_heuristic_numerics",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--min-loinc-coverage": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": 0,
+        "dest": "min_loinc_coverage",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      "--name-style": {
+        "action": "store",
+        "choices": [
+          "routine-es",
+          "catalog"
+        ],
+        "const": null,
+        "default": "routine-es",
+        "dest": "name_style",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      "--no-dpo": {
+        "action": "BooleanOptionalAction",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "dpo",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--no-european": {
+        "action": "BooleanOptionalAction",
+        "choices": null,
+        "const": null,
+        "default": true,
+        "dest": "european",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--no-grpo": {
+        "action": "BooleanOptionalAction",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "grpo",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--no-sft": {
+        "action": "BooleanOptionalAction",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "sft",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--output": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": {
+          "path": "analitiques/complete_synthetic"
+        },
+        "dest": "output",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "pathlib.Path"
+      },
+      "--seed": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": 42,
+        "dest": "seed",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      "--sft": {
+        "action": "BooleanOptionalAction",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "sft",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--simulated-reference-ranges": {
+        "action": "store_true",
+        "choices": null,
+        "const": true,
+        "default": false,
+        "dest": "simulated_reference_ranges",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--tiers": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": "0.05,0.20,0.35,0.25,0.15",
+        "dest": "tiers",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      "--workers": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "workers",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      "-h": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    },
+    "scripts/analyze_synthetic_dataset.py": {
+      "--dataset": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "dataset",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": "pathlib.Path"
+      },
+      "--help": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--html": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "html",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "pathlib.Path"
+      },
+      "--rare-at-most": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": 5,
+        "dest": "rare_at_most",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      "-h": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    },
+    "scripts/extract_ocr_rows.py": {
+      "--help": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--image": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "image",
+        "exclusive_group": {
+          "members": [
+            "--image",
+            "--tsv"
+          ],
+          "required": true
+        },
+        "nargs": null,
+        "required": false,
+        "type": "pathlib.Path"
+      },
+      "--language": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "language",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      "--page": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": 1,
+        "dest": "page",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      "--report-id": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "report_id",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      "--tsv": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "tsv",
+        "exclusive_group": {
+          "members": [
+            "--image",
+            "--tsv"
+          ],
+          "required": true
+        },
+        "nargs": null,
+        "required": false,
+        "type": "pathlib.Path"
+      },
+      "-h": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    },
+    "scripts/generate_paired_ocr_challenge.py": {
+      "--help": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--seed": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": 2026112405,
+        "dest": "seed",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      "-h": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "positional 1": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "output",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": "pathlib.Path"
+      }
+    },
+    "scripts/make_paired_views.py": {
+      "--help": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--seed": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": 42,
+        "dest": "seed",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      "-h": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "positional 1": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "source",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": "pathlib.Path"
+      },
+      "positional 2": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "output",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": "pathlib.Path"
+      }
+    },
+    "scripts/package_training_data.py": {
+      "--dataset": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "dataset",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      "--help": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--output": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "output",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "str"
+      },
+      "--seed": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": 42,
+        "dest": "seed",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      "--split": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": "80,10,10",
+        "dest": "split",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "str"
+      },
+      "-h": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    },
+    "scripts/score_ocr_benchmark.py": {
+      "--condition": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "condition",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      "--draw": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "draw",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      "--help": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--predictions": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "predictions",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "pathlib.Path"
+      },
+      "-h": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "positional 1": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "archive",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": "pathlib.Path"
+      }
+    },
+    "scripts/score_paired_ocr.py": {
+      "--baseline": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "baseline",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "pathlib.Path"
+      },
+      "--decisions": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "decisions",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": "pathlib.Path"
+      },
+      "--help": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--manifest": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "manifest",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": "pathlib.Path"
+      },
+      "--summary": {
+        "action": "store_true",
+        "choices": null,
+        "const": true,
+        "default": false,
+        "dest": "summary",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "-h": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    },
+    "scripts/score_row_associations.py": {
+      "--coordinates": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "coordinates",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": "pathlib.Path"
+      },
+      "--ground-truth": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "ground_truth",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": "pathlib.Path"
+      },
+      "--help": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--predictions": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "predictions",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": "pathlib.Path"
+      },
+      "--space": {
+        "action": "store",
+        "choices": [
+          "pdf-points",
+          "image-pixels"
+        ],
+        "const": null,
+        "default": null,
+        "dest": "space",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": null
+      },
+      "-h": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    },
+    "scripts/validate_synthetic_dataset.py": {
+      "--data-dir": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": {
+          "root_path": "src/paddle_ocr/dictionaries/data"
+        },
+        "dest": "data_dir",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "pathlib.Path"
+      },
+      "--dataset": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "dataset",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": null
+      },
+      "--expected-count": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "expected_count",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      "--help": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--min-loinc": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": 0,
+        "dest": "min_loinc",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": false,
+        "type": "int"
+      },
+      "--verbose": {
+        "action": "store_true",
+        "choices": null,
+        "const": true,
+        "default": false,
+        "dest": "verbose",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--verify-source": {
+        "action": "store_true",
+        "choices": null,
+        "const": true,
+        "default": false,
+        "dest": "verify_source",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "-h": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    },
+    "standalone_release/build_source_release.py": {
+      "--help": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      },
+      "--loinc-release": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "loinc_release",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": "pathlib.Path"
+      },
+      "--output": {
+        "action": "store",
+        "choices": null,
+        "const": null,
+        "default": null,
+        "dest": "output",
+        "exclusive_group": null,
+        "nargs": null,
+        "required": true,
+        "type": "pathlib.Path"
+      },
+      "-h": {
+        "action": "help",
+        "choices": null,
+        "const": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "exclusive_group": null,
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "scripts_without_parser": []
+}

@@ -76,15 +76,18 @@ class SynonymEngine:
         regional_path: str | Path | None = None,
         translations_path: str | Path | None = None,
         metadata_path: str | Path | None = None,
+        *,
+        terms: dict | None = None,
+        policy: dict | None = None,
     ) -> None:
         # Existing direct callers may pass legacy file paths. Unverified aliases
         # from those files cannot override the names attached to an official code.
         self.synonyms: dict[str, list[SynonymEntry]] = {}
         self._regional_map: dict[str, dict[str, list[SynonymEntry]]] = {}
-        for code, term in load_terms().items():
+        for code, term in (load_terms() if terms is None else terms).items():
             combined = {}
             regional = {}
-            for locale, labels in simulation_names(code, term).items():
+            for locale, labels in simulation_names(code, term, policy=policy).items():
                 region = None if locale == "en" else locale
                 entries = [SynonymEntry(name, "loinc_translation", region) for name in labels]
                 if region:

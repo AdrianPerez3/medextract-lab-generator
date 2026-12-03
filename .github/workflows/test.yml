@@ -1,19 +1,31 @@
 name: Generator tests
 
-on: [push, pull_request]
+# One job per OS runs the portable platform gate on this checkout and keeps its receipt. The gate runs the source
+# inventory, the bundled baseline replays and the frozen lab-row score byte check (all with -E -S, so without
+# site-packages), the README smokes and quickstart, a v3 smoke, the Poppler audit when Poppler is installed, --help for
+# every entry point and the full test suite, so none of those are separate steps here. The optional external replay
+# is in benchmark-verification.yml.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  PYTHONUTF8: '1'
+
 jobs:
-  test:
+  linux:
+    name: Platform gate on ubuntu-latest
     runs-on: ubuntu-latest
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Verify packaged file checksums
-        run: sha256sum --check --status SHA256SUMS
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
@@ -21,5 +33,139 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-test.txt
-      - run: python -m pip install -r requirements-test.txt
-      - run: python -m pytest -q
+      - name: Install Poppler for the optional PDF audit
+        run: sudo apt-get -o Acquire::Retries=3 update && sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Install the pinned test requirements
+        run: python -m pip install -r requirements-test.txt
+      - name: Run the platform gate
+        id: gate
+        run: python -B scripts/run_platform_gate.py --source . --output "${{ runner.temp }}/gate receipt"
+      # Upload whenever the gate started, including a failed or cancelled gate; skip it only when an earlier step
+      # failed, so that a missing receipt after a gate run is an error of its own. The 75-minute job timeout is above
+      # the gate's own 3,600 s suite timeout, so a hung suite is stopped by the gate and its receipt is still kept.
+      - name: Retain the platform receipt and gate logs
+        if: ${{ always() && steps.gate.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: platform-receipt-linux-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gate receipt
+          if-no-files-found: error
+          retention-days: 14
+      - name: Require the receipt to show Poppler available and the v3-multipage-poppler-audit step passed
+        run: |
+          python -B -I -c "
+          import json, sys
+          with open(sys.argv[1], encoding='utf-8') as stream:
+              receipt = json.load(stream)
+          poppler = (receipt.get('capabilities') or {}).get('poppler') or {}
+          audit = [step.get('status') for step in receipt.get('steps') or []
+                   if step.get('name') == 'v3-multipage-poppler-audit']
+          print('capabilities.poppler:', poppler, '| v3-multipage-poppler-audit status:', audit)
+          if poppler.get('available') is not True or audit != ['passed']:
+              sys.exit('Poppler was installed for this job, but the receipt does not show it available '
+                       'with the v3-multipage-poppler-audit step passed')
+          " "${{ runner.temp }}/gate receipt/platform_receipt.json"
+
+  macos:
+    name: Platform gate on macos-latest
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-test.txt
+      - name: Install Poppler for the optional PDF audit
+        env:
+          # Install from the runner image's formula snapshot instead of updating Homebrew first; the receipt
+          # records the installed Poppler version.
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: '1'
+        run: brew install poppler
+      - name: Install the pinned test requirements
+        run: python -m pip install -r requirements-test.txt
+      - name: Run the platform gate
+        id: gate
+        run: python -B scripts/run_platform_gate.py --source . --output "${{ runner.temp }}/gate receipt"
+      - name: Retain the platform receipt and gate logs
+        if: ${{ always() && steps.gate.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: platform-receipt-macos-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gate receipt
+          if-no-files-found: error
+          retention-days: 14
+      - name: Require the receipt to show Poppler available and the v3-multipage-poppler-audit step passed
+        run: |
+          python -B -I -c "
+          import json, sys
+          with open(sys.argv[1], encoding='utf-8') as stream:
+              receipt = json.load(stream)
+          poppler = (receipt.get('capabilities') or {}).get('poppler') or {}
+          audit = [step.get('status') for step in receipt.get('steps') or []
+                   if step.get('name') == 'v3-multipage-poppler-audit']
+          print('capabilities.poppler:', poppler, '| v3-multipage-poppler-audit status:', audit)
+          if poppler.get('available') is not True or audit != ['passed']:
+              sys.exit('Poppler was installed for this job, but the receipt does not show it available '
+                       'with the v3-multipage-poppler-audit step passed')
+          " "${{ runner.temp }}/gate receipt/platform_receipt.json"
+
+  windows:
+    name: Platform gate on windows-latest
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-test.txt
+      - name: Skip Poppler on Windows (none is installed) and list any pdfinfo or pdftotext already on PATH
+        continue-on-error: true
+        run: |
+          Write-Output 'Poppler is not installed on Windows. pdfinfo and pdftotext already on PATH (none if empty):'
+          Get-Command pdfinfo, pdftotext -ErrorAction SilentlyContinue | Format-Table Name, Source
+          exit 0
+      # This step and the next run under the default shell, pwsh.
+      - name: Install the pinned test requirements
+        run: python -m pip install -r requirements-test.txt
+      - name: Run the platform gate
+        id: gate
+        run: python -B scripts/run_platform_gate.py --source . --output "${{ runner.temp }}/gate receipt"
+      - name: Retain the platform receipt and gate logs
+        if: ${{ always() && steps.gate.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: platform-receipt-windows-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gate receipt
+          if-no-files-found: error
+          retention-days: 14
+      # The hosted runner's account may create symlinks, so the symlink tests must have run. Without the privilege
+      # they skip and the gate still passes, which would quietly narrow what this receipt qualifies. This step runs
+      # under pwsh: the Python code holds no double quote, dollar sign or backtick, so pwsh passes it unchanged.
+      - name: Require the receipt to show symlinks available and no test skipped for lack of symlink privilege
+        run: |
+          python -B -I -c "
+          import json, sys
+          with open(sys.argv[1], encoding='utf-8') as stream:
+              receipt = json.load(stream)
+          symlinks = (receipt.get('capabilities') or {}).get('symlinks')
+          reasons = (receipt.get('suite') or {}).get('skip_reasons') or {}
+          privilege = sorted(reason for reason in reasons if 'Creating symlinks needs privilege' in reason)
+          print('capabilities.symlinks:', symlinks, '| skips for lack of symlink privilege:', privilege)
+          if symlinks is not True or privilege:
+              sys.exit('The receipt does not show symlinks available with no test skipped for lack of '
+                       'symlink privilege, so it does not qualify the Windows runner')
+          " "${{ runner.temp }}/gate receipt/platform_receipt.json"
