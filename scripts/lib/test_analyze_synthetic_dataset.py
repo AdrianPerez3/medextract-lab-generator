@@ -9,6 +9,7 @@ import sys
 import pytest
 
 from scripts.analyze_synthetic_dataset import analyze, html_report
+from scripts.lib.platform_support import symlink_or_skip
 
 
 CODES = ["718-7", "777-3", "789-8"]
@@ -257,7 +258,7 @@ def test_html_output_cannot_overwrite_dataset_files(tmp_path, destination):
     make_dataset(tmp_path)
     target = tmp_path / destination
     if destination == "alias.html":
-        target.symlink_to(tmp_path / "ground_truth/RPT_000000.json")
+        symlink_or_skip(target, tmp_path / "ground_truth/RPT_000000.json")
     before = target.read_bytes()
     result = subprocess.run(
         [sys.executable, str(CLI), "--dataset", str(tmp_path), "--html", str(target)],

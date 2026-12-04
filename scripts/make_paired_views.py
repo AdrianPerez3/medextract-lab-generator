@@ -7,15 +7,18 @@ from pathlib import Path
 import random
 import re
 import shutil
+from typing import BinaryIO
 
 import numpy as np
 from PIL import Image, ImageFilter
 
 if __package__:
+    from .lib.capture_recipes import PHOTOCOPY_BLUR_RADII, PHOTOCOPY_FRACTIONS, PHOTOCOPY_JPEG_QUALITIES
     from .lib.dataset_integrity import json_lines
     from .lib.dataset_output import file_sha256, staged_output
     from .score_row_associations import _prepare_pages
 else:
+    from lib.capture_recipes import PHOTOCOPY_BLUR_RADII, PHOTOCOPY_FRACTIONS, PHOTOCOPY_JPEG_QUALITIES
     from lib.dataset_integrity import json_lines
     from lib.dataset_output import file_sha256, staged_output
     from score_row_associations import _prepare_pages
@@ -27,13 +30,19 @@ def paired_page_seed(seed: int, pair_id: str, page_number: int) -> int:
     return int.from_bytes(hashlib.sha256(key).digest()[:8], "big")
 
 
-def write_photocopy(source: Image.Image, destination: Path, *, seed: int) -> None:
-    """Simulate resampling, blur, uneven illumination, noise and JPEG compression on a fixed canvas."""
+def photocopy_settings(source_size, seed):
+    """Resolve the frozen photocopy operation parameters in draw order."""
     settings = random.Random(seed)
-    fraction = settings.choice((0.59, 0.65, 0.72))
-    blur = settings.choice((0.28, 0.38, 0.48))
-    quality = settings.choice((61, 68, 74))
-    small = tuple(max(1, round(d * fraction)) for d in source.size)
+    fraction = settings.choice(PHOTOCOPY_FRACTIONS)
+    blur = settings.choice(PHOTOCOPY_BLUR_RADII)
+    quality = settings.choice(PHOTOCOPY_JPEG_QUALITIES)
+    small = tuple(max(1, round(d * fraction)) for d in source_size)
+    return fraction, blur, quality, small
+
+
+def write_photocopy(source: Image.Image, destination: Path | BinaryIO, *, seed: int) -> None:
+    """Simulate resampling, blur, uneven illumination, noise and JPEG compression on a fixed canvas."""
+    _, blur, quality, small = photocopy_settings(source.size, seed)
     gray = source.convert("L").resize(small, Image.Resampling.LANCZOS)
     scan = gray.filter(ImageFilter.GaussianBlur(blur)).resize(
         source.size, Image.Resampling.BILINEAR

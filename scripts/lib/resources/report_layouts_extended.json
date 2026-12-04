@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "families": {
+    "cumulative-table": {
+      "layout_id": "cumulative-table-standard",
+      "layout_revision": 1,
+      "columns": [
+        {"field": "test_name", "width_pct": 0.27, "align": "left"},
+        {"field": "value", "width_pct": 0.12, "align": "right"},
+        {"field": "previous_value", "width_pct": 0.20, "align": "right"},
+        {"field": "unit", "width_pct": 0.11, "align": "left"},
+        {"field": "reference_range", "width_pct": 0.21, "align": "left"},
+        {"field": "flag", "width_pct": 0.09, "align": "center"}
+      ],
+      "previous_labels": {"es-ES": "Anterior", "es-MX": "Previo", "en-US": "Previous"}
+    }
+  }
+}

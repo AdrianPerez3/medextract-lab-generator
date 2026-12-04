@@ -1,0 +1,488 @@
+{
+  "coverage": {
+    "completed_fraction": 0.5,
+    "engine_status": {
+      "completed": 1,
+      "timeout": 1
+    },
+    "expected_pages": 2,
+    "submitted_pages": 2
+  },
+  "input_sha256": {
+    "manifest": "6536e060863272c1c3a31e3aac96a1be2a7e097aeb34622065c074fc616ebd2f",
+    "predictions": "67a7455bf845f242d9141ef63e2b159691caa41123dc8fedfe6e555e648714fb",
+    "protocol": "fe77eab300f0c0257674dc4f2242a5b5558a4c368673548c2b30932fd02c63d8"
+  },
+  "metrics": {
+    "accepted_submissions": 9,
+    "all_rows": 9,
+    "association": {
+      "expected": 8,
+      "f1": 0.47058823529411764,
+      "matched": 4,
+      "precision": 0.4444444444444444,
+      "recall": 0.5,
+      "submitted": 9
+    },
+    "candidates": 12,
+    "eligible_tuple_rows": 8,
+    "error_flags": {
+      "ambiguous": 2,
+      "decimal_mark": 1,
+      "fabricated_unavailable": 1,
+      "fractional_precision": 1,
+      "lost_comparator": 1,
+      "power_of_ten": 1,
+      "wrong_column": 1,
+      "wrong_row": 1
+    },
+    "fabricated_fields": {
+      "absent": 1,
+      "blank": 1,
+      "clipped": 1
+    },
+    "fields": {
+      "reference": {
+        "expected": 0,
+        "f1": 0.0,
+        "matched": 0,
+        "precision": 0.0,
+        "recall": null,
+        "submitted": 1
+      },
+      "test_name": {
+        "expected": 9,
+        "f1": 0.6666666666666666,
+        "matched": 6,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "submitted": 9
+      },
+      "unit": {
+        "expected": 8,
+        "f1": 0.5882352941176471,
+        "matched": 5,
+        "precision": 0.5555555555555556,
+        "recall": 0.625,
+        "submitted": 9
+      },
+      "value": {
+        "expected": 8,
+        "f1": 0.35294117647058826,
+        "matched": 3,
+        "precision": 0.3333333333333333,
+        "recall": 0.375,
+        "submitted": 9
+      }
+    },
+    "geometry": {
+      "same_row": 7,
+      "wrong_column": 1,
+      "wrong_row": 1
+    },
+    "headline_errors": {
+      "ambiguous": 2,
+      "fabricated_unavailable": 1,
+      "lost_comparator": 1,
+      "wrong_column": 1,
+      "wrong_row": 1
+    },
+    "identical_duplicate_extras": 1,
+    "pages": 2,
+    "report_views": 1,
+    "reports": 1,
+    "review": {
+      "distinct_rows": 1,
+      "proposals": 3,
+      "unassigned_proposals": 1
+    },
+    "row_states": {
+      "ambiguous": 1,
+      "exact": 2,
+      "missing": 3,
+      "review": 1,
+      "unavailable": 1,
+      "wrong": 1
+    },
+    "selective": {
+      "associated_row_coverage": 0.5,
+      "associated_row_error_rate": 0.5,
+      "uncredited_accepted_fraction": 0.7777777777777778
+    },
+    "terminology": null,
+    "transcription": null,
+    "tuple": {
+      "expected": 8,
+      "f1": 0.23529411764705882,
+      "matched": 2,
+      "precision": 0.2222222222222222,
+      "recall": 0.25,
+      "submitted": 9
+    },
+    "visible_cells": {
+      "absent": 9,
+      "blank": 1,
+      "clipped": 1,
+      "visible": 25
+    },
+    "wrong_row_offsets": {
+      "-1": 1
+    }
+  },
+  "pages": [
+    {
+      "accepted": [
+        {
+          "anchors": {
+            "test_name": [
+              20,
+              15
+            ],
+            "unit": [
+              100,
+              15
+            ],
+            "value": [
+              64,
+              15
+            ]
+          },
+          "fields": {
+            "test_name": "Prueba 0",
+            "unit": "mg/dL",
+            "value": "4,4"
+          },
+          "flags": [],
+          "geometry": "same_row",
+          "headline_error": null,
+          "observation_id": "obs-0",
+          "prediction_id": "A-exact"
+        },
+        {
+          "anchors": {
+            "test_name": [
+              20,
+              15
+            ],
+            "unit": [
+              100,
+              15
+            ],
+            "value": [
+              64,
+              15
+            ]
+          },
+          "fields": {
+            "test_name": "Prueba 0",
+            "unit": "mg/dL",
+            "value": "4,4"
+          },
+          "flags": [],
+          "geometry": "same_row",
+          "headline_error": null,
+          "observation_id": "obs-0",
+          "prediction_id": "A-identical-duplicate"
+        },
+        {
+          "anchors": {
+            "test_name": [
+              20,
+              30
+            ],
+            "unit": [
+              100,
+              30
+            ],
+            "value": [
+              64,
+              30
+            ]
+          },
+          "fields": {
+            "test_name": "Prueba 1",
+            "unit": "mg/dL",
+            "value": "4,4"
+          },
+          "flags": [
+            "ambiguous",
+            "decimal_mark",
+            "fractional_precision",
+            "power_of_ten"
+          ],
+          "geometry": "same_row",
+          "headline_error": "ambiguous",
+          "observation_id": "obs-1",
+          "prediction_id": "B-conflict"
+        },
+        {
+          "anchors": {
+            "test_name": [
+              20,
+              30
+            ],
+            "unit": [
+              100,
+              30
+            ],
+            "value": [
+              64,
+              30
+            ]
+          },
+          "fields": {
+            "test_name": "Prueba 1",
+            "unit": "mg/dL",
+            "value": "44"
+          },
+          "flags": [
+            "ambiguous"
+          ],
+          "geometry": "same_row",
+          "headline_error": "ambiguous",
+          "observation_id": "obs-1",
+          "prediction_id": "B-one"
+        },
+        {
+          "anchors": {
+            "test_name": [
+              20,
+              45
+            ],
+            "unit": [
+              100,
+              45
+            ],
+            "value": [
+              140,
+              45
+            ]
+          },
+          "fields": {
+            "test_name": "Prueba 2",
+            "unit": "mg/dL",
+            "value": "44"
+          },
+          "flags": [
+            "wrong_column"
+          ],
+          "geometry": "wrong_column",
+          "headline_error": "wrong_column",
+          "observation_id": null,
+          "prediction_id": "C-previous-column"
+        },
+        {
+          "anchors": {
+            "test_name": [
+              20,
+              60
+            ],
+            "unit": [
+              100,
+              60
+            ],
+            "value": [
+              64,
+              45
+            ]
+          },
+          "fields": {
+            "test_name": "Prueba 3",
+            "unit": "mg/dL",
+            "value": "44"
+          },
+          "flags": [
+            "wrong_row"
+          ],
+          "geometry": "wrong_row",
+          "headline_error": "wrong_row",
+          "observation_id": null,
+          "prediction_id": "D-other-row",
+          "row_offset": -1
+        },
+        {
+          "anchors": {
+            "test_name": [
+              20,
+              75
+            ],
+            "unit": [
+              100,
+              75
+            ],
+            "value": [
+              64,
+              75
+            ]
+          },
+          "fields": {
+            "test_name": "Prueba 4",
+            "unit": "10³/µL",
+            "value": "−0,8"
+          },
+          "flags": [],
+          "geometry": "same_row",
+          "headline_error": null,
+          "observation_id": "obs-4",
+          "prediction_id": "E-exact"
+        },
+        {
+          "anchors": {
+            "test_name": [
+              20,
+              90
+            ],
+            "unit": [
+              100,
+              90
+            ],
+            "value": [
+              64,
+              90
+            ]
+          },
+          "fields": {
+            "test_name": "Prueba 5",
+            "unit": "mg/dL",
+            "value": "0,1"
+          },
+          "flags": [
+            "lost_comparator"
+          ],
+          "geometry": "same_row",
+          "headline_error": "lost_comparator",
+          "observation_id": "obs-5",
+          "prediction_id": "F-comparator-loss"
+        },
+        {
+          "anchors": {
+            "test_name": [
+              20,
+              135
+            ],
+            "unit": [
+              100,
+              135
+            ],
+            "value": [
+              64,
+              135
+            ]
+          },
+          "fields": {
+            "reference": "2-5",
+            "test_name": "Prueba 8",
+            "unit": "mg/dL",
+            "value": "4,4"
+          },
+          "flags": [
+            "fabricated_unavailable"
+          ],
+          "geometry": "same_row",
+          "headline_error": "fabricated_unavailable",
+          "observation_id": "obs-8",
+          "prediction_id": "I-fabricated"
+        }
+      ],
+      "engine_status": "completed",
+      "page": 1,
+      "report_id": "RPT_1",
+      "reviews": [
+        {
+          "candidate_ids": [
+            "G-review-one"
+          ],
+          "observation_id": "obs-6",
+          "reason": "low_confidence"
+        },
+        {
+          "candidate_ids": [
+            "G-review-two"
+          ],
+          "observation_id": "obs-6",
+          "reason": "low_confidence"
+        },
+        {
+          "candidate_ids": [
+            "G-review-unassigned"
+          ],
+          "observation_id": null,
+          "reason": "low_confidence"
+        }
+      ],
+      "rows": [
+        {
+          "accepted": 2,
+          "observation_id": "obs-0",
+          "reviews": 0,
+          "state": "exact"
+        },
+        {
+          "accepted": 2,
+          "observation_id": "obs-1",
+          "reviews": 0,
+          "state": "ambiguous"
+        },
+        {
+          "accepted": 0,
+          "observation_id": "obs-2",
+          "reviews": 0,
+          "state": "missing"
+        },
+        {
+          "accepted": 0,
+          "observation_id": "obs-3",
+          "reviews": 0,
+          "state": "missing"
+        },
+        {
+          "accepted": 1,
+          "observation_id": "obs-4",
+          "reviews": 0,
+          "state": "exact"
+        },
+        {
+          "accepted": 1,
+          "observation_id": "obs-5",
+          "reviews": 0,
+          "state": "wrong"
+        },
+        {
+          "accepted": 0,
+          "observation_id": "obs-6",
+          "reviews": 2,
+          "state": "review"
+        },
+        {
+          "accepted": 1,
+          "observation_id": "obs-8",
+          "reviews": 0,
+          "state": "unavailable"
+        }
+      ],
+      "view_id": "clean"
+    },
+    {
+      "accepted": [],
+      "engine_status": "timeout",
+      "page": 2,
+      "report_id": "RPT_1",
+      "reviews": [],
+      "rows": [
+        {
+          "accepted": 0,
+          "observation_id": "obs-7",
+          "reviews": 0,
+          "state": "missing"
+        }
+      ],
+      "view_id": "clean"
+    }
+  ],
+  "protocol_schema_version": 1,
+  "recorded_assignment_sha256": null,
+  "score_schema_version": 1,
+  "strata": {},
+  "track": "anchored",
+  "transitions": {}
+}

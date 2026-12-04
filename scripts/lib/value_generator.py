@@ -7,14 +7,17 @@ European number formatting uses a decimal comma.
 from __future__ import annotations
 
 import json
+import math
 import re
 from dataclasses import dataclass
-from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
+from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_FLOOR, localcontext
 from typing import Optional
 
 import random
 
-from scripts.lib.terminology import admitted_range, load_simulation_policy, load_terms, placeholder_bounds, unit_spelling
+from scripts.lib.terminology import (
+    admitted_range, load_simulation_policy, load_terms, numeric_bounds, placeholder_bounds, unit_spelling,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -160,19 +163,53 @@ UNSUPPORTED_REPORTING_METHODS = frozenset({"5803-2", "5811-5", "71707-4"})
 
 # The correlation engine publishes these five percentages to hundredths.
 _AUTO_DIFFERENTIAL = ("770-8", "736-9", "5905-5", "713-8", "706-2")
+SIMULATION_REVISION = 5
 
 
-def _value_decimal_places(value: float) -> int:
-    magnitude = abs(value)
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate synthetic range key: {key}")
+        result[key] = value
+    return result
+
+
+def _value_decimal_places(value: float | Decimal) -> int:
+    magnitude = value.copy_abs() if isinstance(value, Decimal) else abs(value)
     if magnitude >= 1000:
         return 0
     if magnitude >= 10:
         return 1
     if magnitude >= 1:
         return 2
-    if magnitude >= 0.01:
+    if magnitude >= Decimal("0.01"):
         return 3
     return 4
+
+
+def inward_grid_edge(boundary: Decimal, places: int, rounding: str) -> Decimal:
+    with localcontext() as context:
+        context.prec = max(context.prec, boundary.adjusted() + places + 2)
+        return boundary.quantize(Decimal(1).scaleb(-places), rounding=rounding)
+
+
+def _pack_thresholds(code, item, entry, path):
+    """Validate optional reviewed display thresholds: both present, finite and inside the envelope."""
+    values = []
+    for key in ("ref_low", "ref_high"):
+        raw = item.get(key)
+        if isinstance(raw, bool) or not isinstance(raw, (int, float, Decimal)):
+            raise ValueError(f"Expected numeric ref_low and ref_high thresholds for {code} in {path}")
+        number = Decimal(str(raw)) if not isinstance(raw, Decimal) else raw
+        if not number.is_finite():
+            raise ValueError(f"Expected finite thresholds for {code} in {path}")
+        values.append(number)
+    low, high = values
+    minimum, maximum = Decimal(str(entry["min"])), Decimal(str(entry["max"]))
+    if not minimum <= low < high <= maximum:
+        raise ValueError(f"Display thresholds for {code} must be increasing and inside the simulation envelope")
+    return low, high
 
 
 class ValueGenerator:
@@ -183,30 +220,60 @@ class ValueGenerator:
     semi-quantitative/titre (SemiQn), and admitted binary ordinal (Ord) scales.
     """
 
-    def __init__(self, ranges_path: str, metadata_path: str, *, include_heuristic_numerics: bool = True) -> None:
+    def __init__(self, ranges_path: str, metadata_path: str, *, include_heuristic_numerics: bool = True,
+                 strict_input_ranges: bool = False, terms: dict | None = None, ranges: dict | None = None,
+                 pack_thresholds: bool = False,
+                 policy: dict | None = None) -> None:
         """Load simulation ranges. The second argument preserves the historical API;
         names, scales and units now come exclusively from the pinned catalog.
         """
-        with open(ranges_path, encoding="utf-8") as f:
-            ranges = json.load(f)
-        self._terms = load_terms()
+        self.strict_input_ranges = strict_input_ranges
+        self._printable_bounds: dict[str, tuple[float, float]] = {}
+        if ranges is None:
+            options = (dict(parse_float=Decimal, parse_constant=Decimal, object_pairs_hook=_unique_object)
+                       if strict_input_ranges else {})
+            with open(ranges_path, encoding="utf-8") as f:
+                try:
+                    ranges = json.load(f, **options)
+                except (ValueError, InvalidOperation) as exc:
+                    raise ValueError(f"Invalid synthetic ranges in {ranges_path}: {exc}") from exc
+        if not isinstance(ranges, dict):
+            raise ValueError(f"Expected a code-to-range object in {ranges_path}")
+        self._terms = load_terms() if terms is None else terms
         self._ranges = {}
+        # Reviewed pack display thresholds (strict packs only); otherwise CLINICAL_RANGES or the heuristic apply.
+        self._thresholds: dict[str, tuple[Decimal, Decimal]] = {}
         # Input ranges are fixed for this generator. Cache each numeric
         # interval and its printed precision separately for the two locales.
         self._numeric_references: dict[tuple[str, bool], tuple[float, float, str]] = {}
-        binary_codes = load_simulation_policy()["binary_answer_lists"]
+        binary_codes = (load_simulation_policy() if policy is None else policy)["binary_answer_lists"]
         for code, item in sorted(ranges.items()):
             term = self._terms.get(code)
+            if strict_input_ranges and not isinstance(item, dict):
+                raise ValueError(f"Expected a range object for {code} in {ranges_path}")
+            if strict_input_ranges and item.get("source") is not None and not isinstance(item["source"], str):
+                raise ValueError(f"Expected a source string for {code} in {ranges_path}")
             if not term or code in NONACTIVE_283_TERMS:
+                if strict_input_ranges:
+                    raise ValueError(f"Unknown or inactive LOINC {code} in {ranges_path}")
                 continue
-            if code in UNSUPPORTED_REPORTING_METHODS or (term["scale"] == "Ord" and code not in binary_codes):
+            if (code in UNSUPPORTED_REPORTING_METHODS or code == "98733-9"
+                    or (term["scale"] == "Ord" and code not in binary_codes)):
+                if strict_input_ranges:
+                    raise ValueError(f"Unsupported reporting policy for {code} in {ranges_path}")
                 continue
-            if code == "98733-9":
-                # Neutralization inhibition requires assay-specific calibration.
-                continue
+            qualitative = term["scale"] == "Ord" or (term["scale"] == "SemiQn" and term["property"] == "Titr")
+            if strict_input_ranges and not qualitative:
+                if not numeric_bounds(item):
+                    raise ValueError(f"Expected finite increasing simulation bounds for {code} in {ranges_path}")
+                low, high = float(item["min"]), float(item["max"])
+                if not (math.isfinite(high - low) and math.isfinite(high + low)):
+                    raise ValueError(f"Simulation bounds exceed the finite sampling range for {code} in {ranges_path}")
+                if not isinstance(item.get("unit"), str):
+                    raise ValueError(f"Expected a unit string for {code} in {ranges_path}")
             entry = admitted_range(term, item)
             curated = CLINICAL_RANGES.get(code)
-            if curated and curated["unit"] in term["units"]:
+            if not strict_input_ranges and curated and curated["unit"] in term["units"]:
                 low, high = curated["ref_low"], curated["ref_high"]
                 # These two legacy immunoglobulin records were populated from
                 # different assays in the original bundled reference table.
@@ -222,11 +289,22 @@ class ValueGenerator:
                     entry = {"min": max(0, low - width), "max": high + width,
                              "unit": curated["unit"], "scale": term["scale"]}
             if entry is None:
+                if strict_input_ranges:
+                    raise ValueError(f"Unsupported unit or simulation range for {code} in {ranges_path}")
                 continue
             if (not include_heuristic_numerics and entry["unit"] and item.get("source") in PROJECT_RANGE_SOURCES
                     and (curated is None or entry["unit"] != curated["unit"])):
                 continue
             self._ranges[code] = entry
+            # Only version 2 (routine) packs carry reviewed thresholds; older packs ignore these keys as before.
+            if strict_input_ranges and pack_thresholds and ("ref_low" in item or "ref_high" in item):
+                self._thresholds[code] = _pack_thresholds(code, item, entry, ranges_path)
+            if strict_input_ranges and entry["unit"]:
+                self._printable_bounds[code] = self._find_printable_bounds(code)
+
+    def simulation_thresholds(self, loinc: str) -> tuple[Decimal, Decimal] | None:
+        """Reviewed display thresholds supplied by a strict pack, if any."""
+        return self._thresholds.get(loinc)
 
     @property
     def loinc_codes(self) -> list[str]:
@@ -244,11 +322,47 @@ class ValueGenerator:
 
     def simulation_bounds(self, loinc: str) -> tuple[float, float]:
         entry = self._ranges[loinc]
-        return entry["min"], entry["max"]
+        low, high = entry["min"], entry["max"]
+        return (float(low), float(high)) if self.strict_input_ranges else (low, high)
+
+    def decimal_bounds(self, loinc: str) -> tuple[Decimal, Decimal]:
+        entry = self._ranges[loinc]
+        return Decimal(str(entry["min"])), Decimal(str(entry["max"]))
+
+    def check_reported_value(self, loinc: str, literal: str, *, european: bool = False) -> None:
+        minimum, maximum = self.decimal_bounds(loinc)
+        normalized = literal.replace(".", "").replace(",", ".") if european else literal
+        try:
+            value = Decimal(normalized)
+        except InvalidOperation as exc:
+            raise ValueError(f"Invalid numeric result for {loinc}: {literal}") from exc
+        if not value.is_finite() or not minimum <= value <= maximum:
+            raise ValueError(f"{loinc} result {literal} outside simulation envelope [{minimum}, {maximum}]")
+
+    def _find_printable_bounds(self, loinc: str) -> tuple[float, float]:
+        minimum, maximum = self.decimal_bounds(loinc)
+        differential = self.get_unit(loinc) == "%" and loinc in _AUTO_DIFFERENTIAL
+        endpoints = []
+        for boundary, rounding, direction in ((minimum, ROUND_CEILING, math.inf), (maximum, ROUND_FLOOR, -math.inf)):
+            places = 2 if differential else _value_decimal_places(boundary)
+            tick = inward_grid_edge(boundary, places, rounding)
+            endpoint = float(tick)
+            represented = Decimal(str(endpoint))
+            # At large magnitudes a decimal tick can lie between two floats.
+            if (rounding == ROUND_CEILING and represented < tick) or (rounding == ROUND_FLOOR and represented > tick):
+                endpoint = math.nextafter(endpoint, direction)
+            endpoints.append(endpoint)
+        low, high = endpoints
+        if not minimum <= Decimal(str(low)) <= Decimal(str(high)) <= maximum:
+            raise ValueError(f"No value for {loinc} fits [{minimum}, {maximum}] at the report's numeric precision")
+        return low, high
 
     def within_simulation_bounds(self, loinc: str, value: float) -> bool:
-        bounds = self._ranges[loinc]
-        return bounds["min"] <= value <= bounds["max"]
+        if self.strict_input_ranges:
+            low, high = self.decimal_bounds(loinc)
+            return math.isfinite(value) and low <= Decimal(str(value)) <= high
+        low, high = self.simulation_bounds(loinc)
+        return low <= value <= high
 
     def get_ref_range(self, loinc: str) -> tuple[Optional[float], Optional[float]]:
         """Return simulation thresholds for numeric sampling and optional layout examples.
@@ -256,9 +370,14 @@ class ValueGenerator:
         Uses CLINICAL_RANGES for known tests, otherwise derives from
         plausibility min/max with a 30%-70% heuristic.
         """
+        if loinc in self._thresholds:
+            low, high = self._thresholds[loinc]
+            return float(low), float(high)
         if loinc in CLINICAL_RANGES and self.get_unit(loinc) == CLINICAL_RANGES[loinc]["unit"]:
             cr = CLINICAL_RANGES[loinc]
-            return cr["ref_low"], cr["ref_high"]
+            if not self.strict_input_ranges or all(self.within_simulation_bounds(loinc, cr[key])
+                                                  for key in ("ref_low", "ref_high")):
+                return cr["ref_low"], cr["ref_high"]
 
         rr = self._ranges.get(loinc, {})
         mn = rr.get("min")
@@ -414,7 +533,9 @@ class ValueGenerator:
 
         unit = self.get_unit(loinc)
         rounded = self._round_value(value)
-        if mn <= rounded <= mx:
+        if self.strict_input_ranges:
+            value, formatted = self._fit_strict_value(loinc, rounded, european_format)
+        elif mn <= rounded <= mx:
             formatted = self._format_number(value, european_format)
         else:
             value, formatted = self._fit_display_to_bounds(loinc, rounded, mn, mx, unit, european_format)
@@ -475,7 +596,9 @@ class ValueGenerator:
         value = max(mn, min(mx, value))
 
         value = self._round_value(value)
-        if mn <= value <= mx:
+        if self.strict_input_ranges:
+            value, formatted = self._fit_strict_value(loinc, value, european_format)
+        elif mn <= value <= mx:
             formatted = self._format_number(value, european_format)
         else:
             value, formatted = self._fit_display_to_bounds(loinc, value, mn, mx, unit, european_format)
@@ -627,6 +750,14 @@ class ValueGenerator:
     def _round_value(value: float) -> float:
         """Round a value to an appropriate number of decimal places."""
         return round(value, _value_decimal_places(value))
+
+    def _fit_strict_value(self, loinc: str, value: float, european: bool) -> tuple[float, str]:
+        low, high = self._printable_bounds[loinc]
+        if self.get_unit(loinc) == "%" and loinc in _AUTO_DIFFERENTIAL:
+            value = max(low, min(high, round(value, 2)))
+            return value, self._format_number_dp(value, 2, european)
+        value = max(low, min(high, value))
+        return value, self._format_number(value, european)
 
     @staticmethod
     def _fit_display_to_bounds(

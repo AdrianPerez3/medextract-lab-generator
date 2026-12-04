@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "font_metrics_sha256": {
+    "Helvetica": "dcbfb24340cf0e95c829609045f6016d4908ad51d49498abade1acfa82780a35",
+    "Helvetica-Bold": "ef0bac9d31ae4ac0d154edef216eea42d9582e687aa28d25e83e92deb67f1e6b",
+    "Symbol": "c73f3c5bd5619280bf6a7b0bef5670f29bdf228a9a1b2dc04d4aa87b80f51e36"
+  },
+  "families": {
+    "sectioned-table": {"layout_id": "sectioned-table-standard", "layout_revision": 1, "column_count": 5},
+    "stacked-panel": {"layout_id": "stacked-panel-standard", "layout_revision": 1, "column_count": 3}
+  },
+  "profiles": {
+    "es-ES": {
+      "paper_size": "A4",
+      "decimal_separator": ",",
+      "date_pattern": "dd/MM/yyyy",
+      "terminology_profile": "glucose-preview-es-ES-v1",
+      "column_titles": ["Prueba", "Resultado", "Unidad", "Intervalo de referencia", "Alerta"],
+      "header_labels": {"patient": "Paciente", "age": "Edad", "sex": "Sexo", "date": "Fecha",
+                        "clinician": "Dr.", "age_one": "año", "age_many": "años"},
+      "assay_labels": {"2345-7": "Glucosa"},
+      "case_title": "Caso sintético {number}",
+      "lab_name": "Laboratorio sintético",
+      "clinician_name": "Equipo de simulación",
+      "panel_title": "Muestra {slot}",
+      "page_label": "Página",
+      "page_notice": "DOCUMENTO SINTÉTICO DE ENTRENAMIENTO",
+      "simulation_notice": "INTERVALOS Y ALERTAS SIMULADOS",
+      "absent_literal": "No realizado",
+      "original_issue_notice": "Ejemplo de informe sintético",
+      "corrected_issue_notice": "Informe corregido (versión 2) · {report_id}",
+      "repeat_issue_notices": ["Primera toma: prueba no realizada", "Segunda toma: resultado final"]
+    },
+    "es-MX": {
+      "paper_size": "Letter",
+      "decimal_separator": ".",
+      "date_pattern": "dd/MM/yyyy",
+      "terminology_profile": "glucose-preview-es-MX-v1",
+      "column_titles": ["Estudio", "Resultado", "Unidad", "Intervalo de referencia", "Alerta"],
+      "header_labels": {"patient": "Paciente", "age": "Edad", "sex": "Sexo", "date": "Fecha",
+                        "clinician": "Dr.", "age_one": "año", "age_many": "años"},
+      "assay_labels": {"2345-7": "Glucosa"},
+      "case_title": "Caso sintético {number}",
+      "lab_name": "Laboratorio sintético",
+      "clinician_name": "Equipo de simulación",
+      "panel_title": "Muestra {slot}",
+      "page_label": "Página",
+      "page_notice": "DOCUMENTO SINTÉTICO DE ENTRENAMIENTO",
+      "simulation_notice": "INTERVALOS Y ALERTAS SIMULADOS",
+      "absent_literal": "No realizado",
+      "original_issue_notice": "Ejemplo de informe sintético",
+      "corrected_issue_notice": "Informe corregido (versión 2) · {report_id}",
+      "repeat_issue_notices": ["Primera toma: prueba no realizada", "Segunda toma: resultado final"]
+    },
+    "en-US": {
+      "paper_size": "Letter",
+      "decimal_separator": ".",
+      "date_pattern": "MM/dd/yyyy",
+      "terminology_profile": "glucose-preview-en-US-v1",
+      "column_titles": ["Test", "Result", "Unit", "Reference interval", "Flag"],
+      "header_labels": {"patient": "Patient", "age": "Age", "sex": "Sex", "date": "Date",
+                        "clinician": "Clinician", "age_one": "year", "age_many": "years"},
+      "assay_labels": {"2345-7": "Glucose"},
+      "case_title": "Synthetic case {number}",
+      "lab_name": "Synthetic laboratory",
+      "clinician_name": "Simulation team",
+      "panel_title": "Specimen {slot}",
+      "page_label": "Page",
+      "page_notice": "SYNTHETIC TRAINING DOCUMENT",
+      "simulation_notice": "SIMULATED INTERVALS AND FLAGS",
+      "absent_literal": "Not performed",
+      "original_issue_notice": "Synthetic report example",
+      "corrected_issue_notice": "Corrected report (version 2) · {report_id}",
+      "repeat_issue_notices": ["First draw: test not performed", "Second draw: final result"]
+    }
+  }
+}

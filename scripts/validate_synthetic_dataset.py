@@ -18,6 +18,7 @@ import os
 import sys
 from collections import Counter
 from collections.abc import Callable, Iterable
+from contextlib import nullcontext, redirect_stdout
 from heapq import nsmallest
 from pathlib import Path
 from typing import Any
@@ -29,10 +30,10 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 _DATA_DIR = _PROJECT_ROOT / "src" / "paddle_ocr" / "dictionaries" / "data"
 
 if __package__:
-    from .lib.dataset_integrity import decode_json, read_json
+    from .lib.dataset_integrity import PDFTextGeometryError, _dataset_entry, check_run, decode_json, read_json
 else:  # Direct invocation as python scripts/validate_synthetic_dataset.py.
     sys.path.insert(0, str(_PROJECT_ROOT))
-    from scripts.lib.dataset_integrity import decode_json, read_json
+    from scripts.lib.dataset_integrity import PDFTextGeometryError, _dataset_entry, check_run, decode_json, read_json
 
 
 # ---------------------------------------------------------------------------
@@ -225,6 +226,27 @@ def check_jsonl_integrity(filepath: Path) -> tuple[int, list[str]]:
 # ---------------------------------------------------------------------------
 
 
+def _validation_receipt(report: dict[str, Any], verify_source: bool, *, dataset_schema_version: int | None = None,
+                        failed_check: str | None = None, unavailable_reason: str = "legacy_validation") -> dict[str, Any]:
+    checks = report.get("checks")
+    if checks is None:
+        checks = {
+            "artifact_integrity": {"status": "unavailable", "reason": unavailable_reason},
+            "pdf_text_geometry": {"status": "unavailable", "reason": unavailable_reason},
+        }
+        if failed_check == "artifact_integrity":
+            checks[failed_check] = {"status": "fail", "reason": "artifact_validation_failed"}
+        elif failed_check == "pdf_text_geometry":
+            checks[failed_check] = {"status": "fail", "reason": "pdf_text_mismatch"}
+    return {
+        "receipt_schema_version": 3,
+        "dataset_schema_version": dataset_schema_version,
+        "source_verification_requested": verify_source,
+        **report,
+        "checks": {**checks, "raster_replay": {"status": "unavailable", "reason": "not_implemented"}},
+    }
+
+
 def validate_dataset(
     dataset_dir: Path,
     min_loinc: int = 0,
@@ -232,6 +254,9 @@ def validate_dataset(
     data_dir: Path = _DATA_DIR,
     verify_source: bool = False,
     expected_count: int | None = None,
+    terminology_pack: Path | None = None,
+    *,
+    json_receipt: bool = False,
 ) -> dict[str, Any]:
     """Run all validation checks on a dataset directory.
 
@@ -239,28 +264,57 @@ def validate_dataset(
         dataset_dir: Path to the dataset root directory.
         min_loinc: Minimum number of times each LOINC should appear.
         verbose: If True, print detailed error lists.
+        json_receipt: Include receipt fields for manifest-based validation.
 
     Returns:
         Validation report dict.
     """
-    metadata = dataset_dir / "metadata.json"
+    version = None
+    checked = None
+    manifest_validation = False
     try:
         if min_loinc < 0:
             raise ValueError("Minimum coverage cannot be negative")
-        settings = read_json(metadata) if metadata.is_file() else {}
+        manifest_marker = any(os.path.lexists(dataset_dir / name)
+                              for name in ("reports.jsonl", "normalized_ground_truth"))
+        manifest_validation = manifest_marker or os.path.lexists(dataset_dir / "metadata.json")
+        metadata = _dataset_entry(dataset_dir.resolve(), "metadata.json", optional=True)
+        settings = read_json(metadata) if metadata is not None else {}
         version = settings.get("schema_version")
-        if version is not None or (dataset_dir / "reports.jsonl").exists() or (dataset_dir / "normalized_ground_truth").exists():
-            from scripts.lib.dataset_integrity import check_run
-            report = check_run(dataset_dir, data_dir, min_loinc, verify_source)
-            if expected_count is not None and report["reports"] != expected_count:
-                raise ValueError(f"Expected {expected_count} reports, verified {report['reports']}")
-            print(json.dumps(report, indent=2))
-            return report
-        if verify_source or expected_count is not None:
-            raise ValueError("Source verification and expected counts require a schema-v2 run")
+        manifest_validation = manifest_marker or "schema_version" in settings
+        if manifest_validation:
+            if type(version) is int and version == 3:
+                from scripts.lib.dataset_integrity_v3 import check_pdf_run
+
+                if data_dir != _DATA_DIR or terminology_pack is not None:
+                    raise ValueError("Schema-v3 PDF preview uses its fixed synthetic inputs")
+                checked = check_pdf_run(dataset_dir, min_loinc, verify_source, include_receipt=json_receipt)
+            else:
+                checked = check_run(dataset_dir, data_dir, min_loinc, verify_source,
+                                    terminology_pack=terminology_pack, include_receipt=json_receipt)
+            if expected_count is not None and checked["reports"] != expected_count:
+                raise ValueError(f"Expected {expected_count} reports, verified {checked['reports']}")
+            if json_receipt:
+                return _validation_receipt(checked, verify_source, dataset_schema_version=version)
+            print(json.dumps(checked, indent=2))
+            return checked
+        if verify_source or expected_count is not None or terminology_pack is not None:
+            raise ValueError("Source verification, expected counts and compiled packs require a schema-v2 run")
     except (ValueError, TypeError, KeyError, IndexError, AttributeError, OSError, RuntimeError) as exc:
         print(f"Dataset validation failed: {exc}", file=sys.stderr)
-        return {"passed": False, "error": str(exc)}
+        failure = {"passed": False, "error": str(exc)}
+        if not json_receipt:
+            return failure
+        if checked is not None:
+            return _validation_receipt({**checked, **failure}, verify_source, dataset_schema_version=version)
+        failed_check = None
+        if manifest_validation:
+            failed_check = "pdf_text_geometry" if isinstance(exc, PDFTextGeometryError) else "artifact_integrity"
+        return _validation_receipt(
+            failure, verify_source, dataset_schema_version=version if type(version) is int and version in (2, 3) else None,
+            failed_check=failed_check,
+            unavailable_reason="validation_incomplete" if manifest_validation else "validation_not_started",
+        )
     report: dict[str, Any] = {"dataset": ".", "passed": True}
     failures: list[str] = []
     warnings_list: list[str] = []
@@ -728,34 +782,49 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Print detailed error lists and uncovered LOINCs",
     )
-    parser.add_argument("--data-dir", type=Path, default=_DATA_DIR, help="Input data used by this generator run")
-    parser.add_argument("--verify-source", action="store_true", help="Require the exact generator source hashes recorded by a schema-v2 run")
-    parser.add_argument("--expected-count", type=int, help="Require exactly this many schema-v2 reports")
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--data-dir", type=Path, default=_DATA_DIR, help="Input data used by this generator run")
+    inputs.add_argument("--terminology-pack", type=Path, help="Compiled terminology pack used by this run")
+    parser.add_argument("--verify-source", action="store_true", help="Require the exact recorded generator source hashes")
+    parser.add_argument("--expected-count", type=int, help="Require exactly this many reports in a manifest-based run")
+    parser.add_argument("--json-receipt", action="store_true",
+                        help="Print a versioned validation receipt to stdout, including handled failures")
     return parser.parse_args(argv)
+
+
+def _validate_args(args: argparse.Namespace) -> dict[str, Any]:
+    dataset = Path(args.dataset)
+    if not dataset.exists():
+        message = f"Dataset directory not found: {dataset}"
+        print(f"ERROR: {message}")
+        return {"passed": False, "error": message}
+    if args.expected_count is not None and args.expected_count <= 0:
+        message = "--expected-count must be positive"
+        print(f"ERROR: {message}", file=sys.stderr)
+        return {"passed": False, "error": message}
+    try:
+        return validate_dataset(
+            dataset_dir=dataset, min_loinc=args.min_loinc, verbose=args.verbose,
+            data_dir=args.data_dir, verify_source=args.verify_source, expected_count=args.expected_count,
+            terminology_pack=args.terminology_pack, json_receipt=args.json_receipt,
+        )
+    except (ValueError, TypeError, KeyError, AttributeError, OSError) as exc:
+        print(f"Dataset validation failed: {exc}", file=sys.stderr)
+        return {"passed": False, "error": str(exc)}
 
 
 def main(argv: list[str] | None = None) -> int:
     """Main entry point. Returns 0 on pass, 1 on fail."""
     args = parse_args(argv)
-    dataset = Path(args.dataset)
-
-    if not dataset.exists():
-        print(f"ERROR: Dataset directory not found: {dataset}")
-        return 1
-
-    if args.expected_count is not None and args.expected_count <= 0:
-        print("ERROR: --expected-count must be positive", file=sys.stderr)
-        return 1
-
-    try:
-        report = validate_dataset(
-            dataset_dir=dataset, min_loinc=args.min_loinc, verbose=args.verbose,
-            data_dir=args.data_dir, verify_source=args.verify_source, expected_count=args.expected_count,
-        )
-    except (ValueError, TypeError, KeyError, AttributeError, OSError) as exc:
-        print(f"Dataset validation failed: {exc}", file=sys.stderr)
-        return 1
-
+    with redirect_stdout(sys.stderr) if args.json_receipt else nullcontext():
+        report = _validate_args(args)
+    if args.json_receipt:
+        if "receipt_schema_version" not in report:
+            reason = "legacy_validation" if "dataset" in report else "validation_not_started"
+            report = _validation_receipt(report, args.verify_source, unavailable_reason=reason)
+        # The receipt (added after cedb3969) is LF UTF-8 bytes on every platform, as score_lab_rows.py writes.
+        sys.stdout.flush()
+        sys.stdout.buffer.write((json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     return 0 if report.get("passed", False) else 1
 
 

@@ -1,5 +1,6 @@
 """Pinned, code-bound vocabulary for simulated lab-report observations."""
 from functools import lru_cache
+from decimal import Decimal
 import json
 import math
 from pathlib import Path
@@ -13,15 +14,19 @@ ROUTINE_ES_NAMES_PATH = CATALOG_PATH.with_name("routine_es_names.json")
 
 @lru_cache(maxsize=1)
 def load_simulation_policy():
-    with POLICY_PATH.open(encoding="utf-8") as stream:
-        policy = json.load(stream)
+    return parse_simulation_policy(POLICY_PATH.read_bytes())
+
+
+def parse_simulation_policy(data: bytes):
+    policy = json.loads(data.decode("utf-8"))
     if (policy["loinc_version"], policy["positive"], policy["negative"]) != ("2.83", "LA6576-8", "LA6577-6"):
         raise ValueError("Unexpected binary-answer policy")
     return policy
 
 
-def simulation_names(code, term):
-    blocked = load_simulation_policy()["excluded_display_names"].get(code, ())
+def simulation_names(code, term, *, policy=None):
+    policy = load_simulation_policy() if policy is None else policy
+    blocked = policy["excluded_display_names"].get(code, ())
     return {locale: [label for label in labels if label not in blocked]
             for locale, labels in term["names"].items() if any(label not in blocked for label in labels)}
 
@@ -51,8 +56,12 @@ def unit_spelling(unit):
 
 def numeric_bounds(entry):
     lo, hi = entry.get("min"), entry.get("max")
-    return (type(lo) in (int, float) and type(hi) in (int, float)
-            and math.isfinite(lo) and math.isfinite(hi) and lo < hi)
+    if type(lo) not in (int, float, Decimal) or type(hi) not in (int, float, Decimal):
+        return False
+    try:
+        return math.isfinite(lo) and math.isfinite(hi) and lo < hi
+    except OverflowError:
+        return False
 
 
 def placeholder_bounds(entry):

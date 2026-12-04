@@ -15,10 +15,10 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass, field
-from decimal import Decimal
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from typing import Callable, Optional
 
-from .value_generator import GeneratedValue, ValueGenerator, _AUTO_DIFFERENTIAL
+from .value_generator import GeneratedValue, ValueGenerator, _AUTO_DIFFERENTIAL, inward_grid_edge
 
 
 # ---------------------------------------------------------------------------
@@ -351,6 +351,37 @@ def _mcv(sources: dict[str, float]) -> Optional[float]:
     return sources["4544-3"] / sources["789-8"] * 10.0
 
 
+def _absolute_count(percent_code: str) -> Callable[[dict[str, float]], Optional[float]]:
+    """Absolute leukocyte subtype count = WBC (10*3/uL) x percentage / 100, as an analyzer reports it."""
+    def compute(sources: dict[str, float]) -> Optional[float]:
+        product = sources["6690-2"] * sources[percent_code] / 100.0
+        return product if product >= 0 else None
+    return compute
+
+
+def _reticulocyte_count(sources: dict[str, float]) -> Optional[float]:
+    """Reticulocytes (10*3/uL) = RBC (10*6/uL) x reticulocyte % x 10."""
+    value = sources["789-8"] * sources["17849-1"] * 10.0
+    return value if value >= 0 else None
+
+
+def _difference(minuend: str, subtrahend: str) -> Callable[[dict[str, float]], Optional[float]]:
+    """A nonnegative difference of two results in the same unit, or None."""
+    def compute(sources: dict[str, float]) -> Optional[float]:
+        value = sources[minuend] - sources[subtrahend]
+        return value if value >= 0 else None
+    return compute
+
+
+def _ratio(numerator: str, denominator: str) -> Callable[[dict[str, float]], Optional[float]]:
+    """A ratio of two results in the same unit, or None for a nonpositive denominator."""
+    def compute(sources: dict[str, float]) -> Optional[float]:
+        if sources[denominator] <= 0:
+            return None
+        return sources[numerator] / sources[denominator]
+    return compute
+
+
 # These constants assume specific input and output units. A compatible code alone
 # is insufficient (e.g. LDL arithmetic in mg/dL cannot be applied to mmol/L).
 _FORMULA_UNITS = {
@@ -359,6 +390,12 @@ _FORMULA_UNITS = {
     "2951-2": "mmol/L", "2075-0": "mmol/L", "1963-8": "mmol/L", "10466-1": "mmol/L",
     "718-7": "g/dL", "4544-3": "%", "789-8": "10*6/uL", "786-4": "g/dL",
     "785-6": "pg", "787-2": "fL",
+    # D4 routine pack: absolute differential, reticulocytes, iron binding and ratios.
+    "6690-2": "10*3/uL", "770-8": "%", "736-9": "%", "5905-5": "%", "713-8": "%", "706-2": "%",
+    "751-8": "10*3/uL", "731-0": "10*3/uL", "742-7": "10*3/uL", "711-2": "10*3/uL", "704-7": "10*3/uL",
+    "17849-1": "%", "14196-0": "10*3/uL", "2500-7": "ug/dL", "2498-4": "ug/dL", "2501-5": "ug/dL",
+    "3094-0": "mg/dL", "2160-0": "mg/dL", "3097-3": "mg/mg{creat}", "2089-1": "mg/dL",
+    "43396-1": "mg/dL", "9830-1": "{ratio}", "11054-4": "{ratio}",
 }
 
 
@@ -399,6 +436,23 @@ DERIVED_FORMULAS: list[DerivedFormula] = [
         compute=_mcv,
         description="MCV = Hct / RBC * 10",
     ),
+    *(DerivedFormula(target_loinc=target, source_loincs=["6690-2", percent], compute=_absolute_count(percent),
+                     description=f"{name} # = WBC x {name} % / 100")
+      for target, percent, name in (("751-8", "770-8", "Neutrophils"), ("731-0", "736-9", "Lymphocytes"),
+                                    ("742-7", "5905-5", "Monocytes"), ("711-2", "713-8", "Eosinophils"),
+                                    ("704-7", "706-2", "Basophils"))),
+    DerivedFormula(target_loinc="14196-0", source_loincs=["789-8", "17849-1"], compute=_reticulocyte_count,
+                   description="Reticulocytes # = RBC x reticulocytes % x 10"),
+    DerivedFormula(target_loinc="2501-5", source_loincs=["2500-7", "2498-4"], compute=_difference("2500-7", "2498-4"),
+                   description="UIBC = TIBC - iron"),
+    DerivedFormula(target_loinc="3097-3", source_loincs=["3094-0", "2160-0"], compute=_ratio("3094-0", "2160-0"),
+                   description="BUN/creatinine = BUN / creatinine"),
+    DerivedFormula(target_loinc="43396-1", source_loincs=["2093-3", "2085-9"], compute=_difference("2093-3", "2085-9"),
+                   description="Non-HDL cholesterol = total cholesterol - HDL"),
+    DerivedFormula(target_loinc="9830-1", source_loincs=["2093-3", "2085-9"], compute=_ratio("2093-3", "2085-9"),
+                   description="Total/HDL cholesterol ratio"),
+    DerivedFormula(target_loinc="11054-4", source_loincs=["2089-1", "2085-9"], compute=_ratio("2089-1", "2085-9"),
+                   description="LDL/HDL cholesterol ratio"),
 ]
 
 
@@ -433,9 +487,15 @@ class CorrelationEngine:
         self._differential_bounds = {}
         for code in _AUTO_DIFFERENTIAL:
             if self.vg.has_loinc(code) and self.vg.get_unit(code) == "%":
-                low, high = self.vg.simulation_bounds(code)
-                self._differential_bounds[code] = (math.ceil(low * 100 - 1e-9),
-                                                   math.floor(high * 100 + 1e-9))
+                if self.vg.strict_input_ranges:
+                    low, high = self.vg.decimal_bounds(code)
+                    low_ticks = int(inward_grid_edge(low, 2, ROUND_CEILING).scaleb(2))
+                    high_ticks = int(inward_grid_edge(high, 2, ROUND_FLOOR).scaleb(2))
+                else:
+                    low, high = self.vg.simulation_bounds(code)
+                    low_ticks = math.ceil(low * 100 - 1e-9)
+                    high_ticks = math.floor(high * 100 + 1e-9)
+                self._differential_bounds[code] = (low_ticks, high_ticks)
         minima = sum(lo for lo, _ in self._differential_bounds.values())
         maxima = sum(hi for _, hi in self._differential_bounds.values())
         complete = len(self._differential_bounds) == len(_AUTO_DIFFERENTIAL)
@@ -542,11 +602,11 @@ class CorrelationEngine:
                 continue
             amount = Decimal(str(component.value))
             if amount > remaining:
-                low, high = self.vg.simulation_bounds(code)
+                low, high = self.vg.decimal_bounds(code)
                 # Tenths of mg/dL give a visible, reproducible sample. Omit a
                 # component if its supplied envelope cannot fit the balance.
-                first = math.ceil(Decimal(str(low)) * 10)
-                last = math.floor(min(remaining, Decimal(str(high))) * 10)
+                first = int(inward_grid_edge(low, 1, ROUND_CEILING).scaleb(1))
+                last = int(inward_grid_edge(min(remaining, high), 1, ROUND_FLOOR).scaleb(1))
                 if first > last:
                     del results[code]
                     continue
@@ -612,7 +672,9 @@ class CorrelationEngine:
         Applies each formula in ``DERIVED_FORMULAS`` when ALL source LOINCs
         are present in ``values`` and have numeric results.  The target LOINC
         is overwritten (or inserted) with the computed value, maintaining
-        proper formatting, units, reference ranges, and flags.
+        proper formatting, units, reference ranges, and flags.  When a source
+        is missing or the derivation fails, the target is omitted: an
+        independently sampled value is never reported under its formula.
 
         Args:
             values: Mutable dict of LOINC -> GeneratedValue (modified in place).
@@ -626,11 +688,12 @@ class CorrelationEngine:
             if not self.vg.has_loinc(target):
                 values.pop(target, None)
                 continue
+            # A target is reported only as its formula's result. Without every
+            # source (or after a failed derivation) the independently sampled
+            # target is omitted rather than printed as if it were calculated.
+            values.pop(target, None)
             if not all(code in values for code in formula.source_loincs):
                 continue
-            # Once inputs are present, a failed derivation must not leave the
-            # previously sampled independent target looking like its result.
-            values.pop(target, None)
             if self.vg.get_unit(target) != _FORMULA_UNITS[target]:
                 continue
             if any(not values[c].is_numeric or values[c].unit != _FORMULA_UNITS[c]
@@ -642,10 +705,10 @@ class CorrelationEngine:
             result = formula.compute(sources)
             if result is None:
                 continue
-            low_bound, high_bound = self.vg.simulation_bounds(target)
             value = ValueGenerator._round_value(result)
             # Both the formula and its rounded result must fit the target's range.
-            if not (low_bound <= result <= high_bound and low_bound <= value <= high_bound):
+            if not (self.vg.within_simulation_bounds(target, result)
+                    and self.vg.within_simulation_bounds(target, value)):
                 continue
             low, high = self.vg.get_ref_range(target)
             values[target] = GeneratedValue(

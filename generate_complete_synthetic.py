@@ -23,9 +23,20 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from scripts.lib.report_composer import ReportComposer, ReportContent, ReportTest, CoverageTracker
+from scripts.lib.pdf_renderer import render_simple_pdf as render_simple_pdf
+from scripts.lib.report_layout import (
+    _bold_font as _bold_font,
+    _check_glyphs as _check_glyphs,
+    _printed_row as _printed_row,
+    _table_columns as _table_columns,
+    _wrap_cell as _wrap_cell,
+    visible_ground_truth as visible_ground_truth,
+)
 from scripts.lib.template_engine import ROUTINE_ES_COLUMN_TITLES, TemplateEngine, printed_panel_name
 from scripts.lib.ground_truth_writer import GroundTruthWriter
-from scripts.lib.dataset_output import file_sha256, staged_output
+from scripts.lib.dataset_output import PDF_HEADINGS_NAME, file_sha256, staged_output
+from scripts.lib.value_generator import SIMULATION_REVISION
+from scripts.lib.input_pack import PACK_SIMULATION_REVISION, RECEIPT_NAME, resolve_input_pack
 
 
 # ---------------------------------------------------------------------------
@@ -40,317 +51,14 @@ GENERATOR_SOURCES = {
     **{f"scripts/lib/{name}.py": _PROJECT_ROOT / "scripts" / "lib" / f"{name}.py"
        for name in ("report_composer", "template_engine", "value_generator",
                     "correlation_engine", "synonym_engine", "degradation_engine",
-                    "ground_truth_writer", "dataset_output", "terminology")},
+                    "ground_truth_writer", "dataset_output", "terminology",
+                    "report_layout", "pdf_renderer")},
 }
-
-
-# ---------------------------------------------------------------------------
-# PDF renderer -- standalone ReportLab renderer reading from ReportContent
-# ---------------------------------------------------------------------------
-
-def _bold_font(family: str) -> str:
-    """Return the bold variant name for a ReportLab built-in font."""
-    _BOLD_MAP = {
-        "Helvetica": "Helvetica-Bold",
-        "Times-Roman": "Times-Bold",
-        "Courier": "Courier-Bold",
-    }
-    return _BOLD_MAP.get(family, f"{family}-Bold")
-
-
-def _table_columns(template: dict[str, Any]) -> tuple[dict[str, Any], ...]:
-    from scripts.lib.template_engine import _cols_5
-
-    return tuple(template.get("columns") or _cols_5())
-
-
-def _printed_row(test: ReportTest, panel: str, column_count: int, template_text_revision: int) -> dict[str, Any]:
-    """LOINC is the semantic target. All other fields transcribe visible cells."""
-    def text(value: str) -> str:
-        return " ".join(value.split())
-
-    return {
-        "test_name": text(test.display_name),
-        "value": text(test.value),
-        "unit": text(test.unit),
-        "reference_range": text(test.ref_range) if column_count >= 4 else "",
-        "flag": test.flag if column_count >= 5 else None,
-        "loinc": test.loinc,
-        "panel": printed_panel_name(panel, template_text_revision),
-    }
-
-
-def visible_ground_truth(report: ReportContent, template_config: dict[str, Any]) -> dict[str, Any]:
-    """Follow the table's panel/row order and the selected layout's visible fields."""
-    column_count = len(_table_columns(template_config))
-    revision = template_config.get("template_text_revision", 1)
-    sections = template_config.get("show_sections", True)
-    return {"results": [
-        _printed_row(test, panel if sections else "", column_count, revision)
-        for panel, tests in report.panels for test in tests
-    ]}
-
-
-def _wrap_cell(value: str, width: float, font_name: str, size: float) -> list[str]:
-    if not value:
-        return [""]
-    from reportlab.lib.textsplit import wordSplit
-    from reportlab.lib.utils import simpleSplit
-    from reportlab.pdfbase import pdfmetrics
-
-    # ReportLab can draw Greek through its Symbol fallback. Its final fallback
-    # substitutes a square for unsupported characters, which would corrupt labels.
-    if not value.isascii():
-        font = pdfmetrics.getFont(font_name)
-        for used_font, _ in pdfmetrics.unicode2T1(value, [font] + font.substitutionFonts):
-            if used_font.fontName == "ZapfDingbats":
-                raise ValueError(f"Unsupported glyph in table cell {value!r}")
-    # Canonical cells that already fit need no word-by-word measuring.
-    if value == " ".join(value.split()) and pdfmetrics.stringWidth(value, font_name, size) < width:
-        return [value]
-    lines = []
-    for line in simpleSplit(value, font_name, size, width):
-        if pdfmetrics.stringWidth(line, font_name, size) <= width:
-            lines.append(line)
-        else:
-            pieces = wordSplit(line, width, font_name, size)
-            if all(pdfmetrics.stringWidth(part, font_name, size) <= width + 1e-6 for _, part in pieces):
-                lines.extend(part for _, part in pieces)
-                continue
-            # ReportLab permits hanging punctuation at a line end. In a table
-            # that can place a literal colon from the assay in the value cell.
-            # Reflow only the overlong token for which its normal wrapping fails.
-            start, used = 0, 0.0
-            for index, char in enumerate(line):
-                advance = pdfmetrics.stringWidth(char, font_name, size)
-                if advance > width + 1e-6:
-                    raise ValueError(f"Table cell too narrow for glyph {char!r}")
-                if used + advance > width + 1e-6:
-                    lines.append(line[start:index])
-                    start, used = index, 0.0
-                used += advance
-            lines.append(line[start:])
-    return lines or [""]
-
-
-def render_simple_pdf(
-    report: ReportContent,
-    template_config: dict[str, Any],
-    output_path: Path,
-    *,
-    coordinate_pages: list[dict[str, Any]] | None = None,
-) -> int:
-    """Render a lab report PDF using ReportLab.
-
-    Handles header with lab name/address/patient info, table with test results
-    grouped by panel, alternating row backgrounds, column alignment, flag
-    colouring, and footer with page numbers.
-
-    Args:
-        report: Complete report content dataclass.
-        template_config: Template configuration dict from TemplateEngine.
-        output_path: Destination path for the PDF file.
-        coordinate_pages: Optional list receiving the table geometry for each page.
-
-    Returns:
-        Number of pages in the rendered PDF.
-    """
-    from reportlab.lib.pagesizes import A4
-    from reportlab.pdfgen import canvas as rl_canvas
-
-    w, h = A4
-    c = rl_canvas.Canvas(str(output_path), pagesize=A4, invariant=1)
-
-    # -- Unpack template config --
-    margins = template_config.get("margins", {"top": 60, "bottom": 50, "left": 60, "right": 50})
-    left = margins["left"]
-    right_edge = w - margins["right"]
-    usable_w = right_edge - left
-    top = h - margins["top"]
-    bottom = margins["bottom"]
-
-    cs = template_config.get("color_scheme", {})
-    primary = cs.get("primary", (0.2, 0.2, 0.2))
-    text_color = cs.get("text", (0.0, 0.0, 0.0))
-    alt_row_color = cs.get("alt_row", (0.96, 0.96, 0.96))
-
-    fc = template_config.get("font_config", {})
-    font_family = fc.get("family", "Helvetica")
-    bold_family = _bold_font(font_family)
-    header_size = fc.get("header_size", 14)
-    body_size = fc.get("body_size", 9)
-
-    row_height = body_size * template_config.get("row_height_factor", 1.6)
-    table_style = template_config.get("table_style", "alternating")
-    show_sections = template_config.get("show_sections", True)
-    revision = template_config.get("template_text_revision", 1)
-    page_label = "Página" if revision == 2 else "Pagina"
-    age_unit = ("año" if report.patient_age == 1 else "años") if revision == 2 else "anos"
-
-    page_notice = "DOCUMENTO SINTÉTICO DE ENTRENAMIENTO"
-    if template_config.get("reference_policy") == "simulated":
-        page_notice += " · INTERVALOS Y ALERTAS SIMULADOS"
-    y = top
-    page = 1
-    result_index = 0
-    if coordinate_pages is not None:
-        from reportlab.pdfbase.pdfmetrics import getAscentDescent
-
-        ascent, descent = getAscentDescent(font_family, body_size)
-        # Distribute line leading around the body's ascent and descent. This
-        # uses the actual baseline of the first painted line (after any heading).
-        above_baseline = (row_height + ascent + descent) / 2
-        coordinate_pages.append({"page": page, "width": w, "height": h, "rows": []})
-
-    def draw_footer() -> None:
-        c.setFont(font_family, 7)
-        c.setFillColorRGB(0.5, 0.5, 0.5)
-        c.drawString(left, bottom - 15, f"{page_label} {page}")
-        c.drawRightString(right_edge, bottom - 15, page_notice)
-
-    def new_page() -> None:
-        nonlocal y, page
-        draw_footer()
-        c.showPage()
-        page += 1
-        if coordinate_pages is not None:
-            coordinate_pages.append({"page": page, "width": w, "height": h, "rows": []})
-        y = top
-
-    # === HEADER ===
-    c.setFont(bold_family, header_size)
-    c.setFillColorRGB(*primary)
-    c.drawString(left, y, report.lab_name)
-    y -= header_size + 2
-
-    c.setFont(font_family, max(body_size - 1, 6))
-    c.setFillColorRGB(*text_color)
-    c.drawString(left, y, report.lab_address)
-    y -= body_size + 4
-
-    # Separator line
-    c.setStrokeColorRGB(*primary)
-    c.setLineWidth(1)
-    c.line(left, y, right_edge, y)
-    y -= 14
-
-    # Patient info block
-    c.setFont(font_family, body_size)
-    c.drawString(left, y, f"Paciente: {report.patient_name}")
-    c.drawString(left + usable_w * 0.55, y, f"Edad: {report.patient_age} {age_unit}")
-    y -= body_size + 2
-    c.drawString(left, y, f"ID: {report.patient_id}")
-    c.drawString(left + usable_w * 0.55, y, f"Sexo: {report.patient_sex}")
-    y -= body_size + 2
-    c.drawString(left, y, f"Fecha: {report.collection_date}")
-    c.drawString(left + usable_w * 0.55, y, f"Dr.: {report.doctor_name}")
-    y -= body_size + 10
-
-    # Separator
-    c.line(left, y, right_edge, y)
-    y -= 12
-
-    # === RESULTS TABLE ===
-    # Resolve columns from template; fall back to standard 5-column layout.
-    columns = _table_columns(template_config)
-
-    # Compute absolute X positions
-    col_widths = [col["width_pct"] * usable_w for col in columns]
-    col_x = [left]
-    for cw in col_widths[:-1]:
-        col_x.append(col_x[-1] + cw)
-
-    # Reserve two points on each side. Fit using the actual bold font,
-    # including after template jitter narrows a column. Wrap at the 6pt floor.
-    headers = []
-    for col, width in zip(columns, col_widths):
-        available = width - 4
-        name = col["name"]
-        if revision == 2:
-            name = ROUTINE_ES_COLUMN_TITLES.get(name, name)
-            if col["name"] == "Flag" and c.stringWidth(name, bold_family, 6) > available + 1e-6:
-                name = "Al."
-        measured = c.stringWidth(name, bold_family, body_size)
-        size = max(6, min(body_size, body_size * available / measured)) if measured else body_size
-        lines = [name] if c.stringWidth(name, bold_family, size) <= available + 1e-6 else _wrap_cell(name, available, bold_family, size)
-        headers.append((size, lines))
-
-    def _draw_column_headers() -> None:
-        """Draw non-overlapping table headers, including on continuation pages."""
-        nonlocal y
-        c.setFillColorRGB(*primary)
-        for x, (size, lines) in zip(col_x, headers):
-            c.setFont(bold_family, size)
-            for index, line in enumerate(lines):
-                c.drawString(x + 2, y - index * row_height, line)
-        y -= (max(len(lines) for _, lines in headers) - 1) * row_height + 2
-        c.setStrokeColorRGB(*primary)
-        c.line(left, y, right_edge, y)
-        y -= row_height
-
-    _draw_column_headers()
-
-    row_idx = 0
-    fields = ("test_name", "value", "unit", "reference_range", "flag", "method")
-    for panel_name, tests in report.panels:
-        panel = panel_name if show_sections else ""
-        for panel_idx, test in enumerate(tests):
-            row = _printed_row(test, panel, len(columns), revision)
-            cells = [
-                _wrap_cell(row.get(field) or "", width - 4, font_family, body_size)
-                for field, width in zip(fields, col_widths)
-            ]
-            lines = max(len(cell) for cell in cells)
-            heading = bool(row["panel"]) and panel_idx == 0
-            if y - (lines + heading) * row_height < bottom:
-                new_page()
-                _draw_column_headers()
-                heading = bool(row["panel"])
-            if y - (lines + heading) * row_height < bottom:
-                raise ValueError("Table row exceeds the printable height of one page")
-            if heading:
-                c.setFont(bold_family, body_size + 1)
-                c.setFillColorRGB(*primary)
-                c.drawString(left + 2, y, row["panel"])
-                y -= row_height
-                row_idx = 0
-            if table_style in ("alternating", "striped") and row_idx % 2 == 1:
-                c.setFillColorRGB(*alt_row_color)
-                c.rect(left, y - (lines - 0.7) * row_height, usable_w,
-                       lines * row_height, fill=1, stroke=0)
-
-            c.setFont(font_family, body_size)
-            for i, cell in enumerate(cells):
-                align = columns[i].get("align", "left")
-                color = (0.8, 0.0, 0.0) if fields[i] == "flag" and row["flag"] else text_color
-                c.setFillColorRGB(*color)
-                for n, line in enumerate(cell):
-                    baseline = y - n * row_height
-                    if align == "right":
-                        c.drawRightString(col_x[i] + col_widths[i] - 2, baseline, line)
-                    elif align == "center":
-                        c.drawCentredString(col_x[i] + col_widths[i] / 2, baseline, line)
-                    else:
-                        c.drawString(col_x[i] + 2, baseline, line)
-            if coordinate_pages is not None:
-                row_top = h - (y + above_baseline)
-                row_bottom = row_top + lines * row_height
-                cell_boxes = {
-                    field: [x, row_top, x + width, row_bottom]
-                    for field, x, width in zip(fields, col_x, col_widths)
-                }
-                coordinate_pages[-1]["rows"].append({
-                    "result_index": result_index, "loinc": test.loinc,
-                    "bbox": [col_x[0], row_top, col_x[-1] + col_widths[-1], row_bottom],
-                    "cells": cell_boxes,
-                })
-                result_index += 1
-            y -= lines * row_height
-            row_idx += 1
-
-    draw_footer()
-    c.save()
-    return page
+PACK_GENERATOR_SOURCES = {
+    **GENERATOR_SOURCES,
+    **{f"scripts/lib/{name}.py": _PROJECT_ROOT / "scripts" / "lib" / f"{name}.py"
+       for name in ("input_pack", "build_terminology", "routine_pack")},
+}
 
 
 # ---------------------------------------------------------------------------
@@ -421,12 +129,16 @@ class RenderJob:
     coordinates: bool = False
 
 
-def _write_json_artifact(path: Path, payload: dict, **options) -> str:
-    """Write one report artifact exclusively and hash the exact bytes written."""
+def _write_json_artifact(path: Path, payload: dict, *, newline: str, **options) -> str:
+    """Write one report artifact exclusively and hash the exact bytes written.
+
+    `newline` is os.linesep for the schema-2 artifacts published at cedb3969, which match the text-mode newlines of
+    datasets generated on this platform, and "\\n" for every later format, whose bytes and digests must not depend on
+    the platform.
+    """
     text = json.dumps(payload, ensure_ascii=False, **options)
-    # Match the text-mode newlines of datasets generated on this platform.
-    if os.linesep != "\n":
-        text = text.replace("\n", os.linesep)
+    if newline != "\n":
+        text = text.replace("\n", newline)
     data = text.encode("utf-8")
     with path.open("xb") as stream:
         stream.write(data)
@@ -441,7 +153,9 @@ def generate_one(job: RenderJob) -> dict[str, Any]:
     pdf_path = job.output / ("pdfs" if keep_pdf else ".render") / f"{report_id}.pdf"
     try:
         coordinate_pages = [] if job.coordinates else None
-        pages = render_simple_pdf(report, job.template, pdf_path, coordinate_pages=coordinate_pages)
+        heading_pages = [] if keep_pdf else None
+        pages = render_simple_pdf(report, job.template, pdf_path, coordinate_pages=coordinate_pages,
+                                  heading_pages=heading_pages)
         if pages < 1 or not pdf_path.is_file() or not pdf_path.stat().st_size:
             raise ValueError("PDF renderer produced no pages")
         image_paths: list[str] = []
@@ -467,9 +181,11 @@ def generate_one(job: RenderJob) -> dict[str, Any]:
             raise ValueError("Report has no visible lab results")
         labels = f"ground_truth/{report_id}.json"
         normalized = f"normalized_ground_truth/{report_id}.json"
+        # Schema-2 labels and sidecars were published at cedb3969 with this platform's native newlines.
         digests = {
-            labels: _write_json_artifact(job.output / labels, visible, indent=2),
-            normalized: _write_json_artifact(job.output / normalized, report.ground_truth, indent=2),
+            labels: _write_json_artifact(job.output / labels, visible, newline=os.linesep, indent=2),
+            normalized: _write_json_artifact(job.output / normalized, report.ground_truth, newline=os.linesep,
+                                             indent=2),
         }
         for name in image_paths:
             digests[name] = file_sha256(job.output / name)
@@ -499,8 +215,11 @@ def generate_one(job: RenderJob) -> dict[str, Any]:
                 "schema_version": 1, "report_id": report_id, "coordinate_space": "pdf_points_top_left",
                 "ground_truth_sha256": digests[labels], "pages": coordinate_pages,
             }
-            digests[name] = _write_json_artifact(job.output / name, sidecar, separators=(",", ":"), allow_nan=False)
+            digests[name] = _write_json_artifact(job.output / name, sidecar, newline=os.linesep, separators=(",", ":"),
+                                                 allow_nan=False)
             record["coordinates"] = name
+        if heading_pages is not None:
+            record["pdf_heading_pages"] = heading_pages
         return record
     except Exception as exc:
         raise RuntimeError(f"{report_id}: {exc}") from exc
@@ -533,17 +252,19 @@ def _configure_image_worker():
     cv2.setNumThreads(1)
 
 
-def _rendered_reports(jobs, workers, *, render_images):
+def _rendered_reports(jobs, workers, *, render_images, render=None):
+    if render is None:
+        render = generate_one
     if workers == 1:
         if not render_images:
-            yield from map(generate_one, jobs)
+            yield from map(render, jobs)
             return
         import cv2
 
         previous = cv2.getNumThreads()
         _configure_image_worker()
         try:
-            yield from map(generate_one, jobs)
+            yield from map(render, jobs)
         finally:
             cv2.setNumThreads(previous)
         return
@@ -553,18 +274,27 @@ def _rendered_reports(jobs, workers, *, render_images):
     with ProcessPoolExecutor(max_workers=workers, initializer=_configure_image_worker if render_images else None,
                              mp_context=multiprocessing.get_context("spawn")) as pool:
         jobs = iter(jobs)
-        pending = deque(pool.submit(generate_one, job) for job in islice(jobs, 2 * workers))
+        pending = deque(pool.submit(render, job) for job in islice(jobs, 2 * workers))
         while pending:
             item = pending.popleft().result()
             job = next(jobs, None)
             if job is not None:
-                pending.append(pool.submit(generate_one, job))
+                pending.append(pool.submit(render, job))
             yield item
 
 
-def _generate(args: argparse.Namespace, output: Path) -> None:
+def _generate(args: argparse.Namespace, output: Path, *, rendered=None, provenance=None) -> None:
+    """Compose, render and publish a schema-v2 run.
+
+    ``rendered`` supplies already verified report records in report order, with their files
+    already in ``output``; the merge of planned shards uses it so aggregation stays identical.
+    ``provenance`` is recorded as ``metadata["generation_plan"]``.
+    """
+    pack = resolve_input_pack(args.terminology_pack) if args.terminology_pack is not None else None
+    if pack is not None and args.include_heuristic_numerics and not pack.extended:
+        raise ValueError("--include-heuristic-numerics conflicts with the compiled pack policy")
     composer = ReportComposer(str(args.data_dir), include_heuristic_numerics=args.include_heuristic_numerics,
-                              name_style=args.name_style)
+                              name_style=args.name_style, strict_input_ranges=True, input_pack=pack)
     eligible = composer.eligible_loincs
     if not eligible:
         raise ValueError("The input catalog contains no eligible LOINCs")
@@ -579,7 +309,10 @@ def _generate(args: argparse.Namespace, output: Path) -> None:
         (output / name).mkdir()
 
     data_hashes = {name: file_sha256(path) for name, path in composer.input_paths.items()}
-    source_hashes = {name: file_sha256(path) for name, path in GENERATOR_SOURCES.items()}
+    if pack is not None:
+        data_hashes["terminology_pack_manifest"] = pack.manifest_sha256
+    sources = PACK_GENERATOR_SOURCES if pack is not None else GENERATOR_SOURCES
+    source_hashes = {name: file_sha256(path) for name, path in sources.items()}
     loincs: Counter[str] = Counter()
     synonyms: set[str] = set()
     profiles: Counter[str] = Counter()
@@ -590,10 +323,15 @@ def _generate(args: argparse.Namespace, output: Path) -> None:
     jobs = _work_items(args, output, composer, TemplateEngine(), template_text_revision)
     with ExitStack() as stack:
         manifest = stack.enter_context((output / "reports.jsonl").open("x", encoding="utf-8"))
+        # The heading layout was added after cedb3969, so it is LF on every platform; reports.jsonl stays native.
+        heading_stream = (stack.enter_context((output / PDF_HEADINGS_NAME).open("x", encoding="utf-8", newline="\n"))
+                          if args.format != "jpg" else None)
         writer = None
         if args.sft or args.dpo or args.grpo:
             writer = stack.enter_context(GroundTruthWriter(output, routine_spanish=template_text_revision == 2))
-        for index, item in enumerate(_rendered_reports(jobs, workers, render_images=args.format != "pdf"), 1):
+        if rendered is None:
+            rendered = _rendered_reports(jobs, workers, render_images=args.format != "pdf")
+        for index, item in enumerate(rendered, 1):
             with (output / item["ground_truth"]).open(encoding="utf-8") as stream:
                 gt = json.load(stream)
             for row in gt["results"]:
@@ -607,6 +345,9 @@ def _generate(args: argparse.Namespace, output: Path) -> None:
                 seed = item["seed"]
                 negative = writer.generate_dpo_rejected(gt, random.Random(seed)) if args.dpo else None
                 writer.write_examples(item["images"], gt, seed, sft=args.sft, dpo_rejected=negative, grpo=args.grpo)
+            if heading_stream is not None:
+                heading_stream.write(json.dumps({"report_id": item["report_id"], "pages": item.pop("pdf_heading_pages")},
+                                                separators=(",", ":"), allow_nan=False) + "\n")
             manifest.write(json.dumps(item, ensure_ascii=False) + "\n")
             if index % max(1, args.count // 20) == 0 or index == args.count:
                 print(f"  [{index}/{args.count}]")
@@ -648,7 +389,7 @@ def _generate(args: argparse.Namespace, output: Path) -> None:
             "pypdfium2": version("pypdfium2"), "PDFium": str(pdfium.PDFIUM_INFO),
         })
     metadata = {
-        "schema_version": 2, "simulation_revision": 4, "count": args.count, "seed": args.seed,
+        "schema_version": 2, "simulation_revision": SIMULATION_REVISION, "count": args.count, "seed": args.seed,
         "format": args.format, "tiers": args.tiers, "dpi": args.dpi, "name_style": args.name_style,
         "template_text_revision": template_text_revision,
         "reference_policy": "simulated" if args.simulated_reference_ranges else "omitted",
@@ -666,6 +407,15 @@ def _generate(args: argparse.Namespace, output: Path) -> None:
     }
     if args.coordinates:
         metadata["coordinates"] = True
+    if args.format != "jpg":
+        metadata["pdf_heading_revision"] = 1
+    if provenance is not None:
+        metadata["generation_plan"] = provenance
+    if pack is not None:
+        metadata["simulation_revision"] = PACK_SIMULATION_REVISION
+        metadata["numeric_vocabulary"] = pack.receipt["numeric_vocabulary"]
+        metadata["terminology_pack"] = pack.run_receipt
+        (output / RECEIPT_NAME).write_bytes(pack.receipt_bytes)
     for filename, payload in (("coverage_report.json", coverage), ("metadata.json", metadata)):
         with (output / filename).open("x", encoding="utf-8") as stream:
             json.dump(payload, stream, ensure_ascii=False, indent=2)
@@ -674,12 +424,32 @@ def _generate(args: argparse.Namespace, output: Path) -> None:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    from scripts.lib.report_profiles import (
+        ALL_TEMPLATE_FAMILY_IDS, EXTENDED_FAMILY_IDS, REPORT_PROFILE_IDS, get_report_profile,
+    )
+
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--schema-version", type=int, choices=(2, 3), default=2,
+                        help="Output schema (default: 2). Schema 3 previews synthetic PDF scenarios.")
+    parser.add_argument("--case-namespace", help="Stable population name, required for schema 3")
+    parser.add_argument("--scenario", help="Opt into glucose-absent-repeat-v1, coherent-routine-v1 (D3 CBC, "
+                                           "chemistry and lipid reports) or coherent-previous-v1 (D3 visit 1 "
+                                           "with visit 0 in a previous-result column) for schema 3. "
+                                           "--count counts cases.")
+    parser.add_argument("--report-profile", choices=REPORT_PROFILE_IDS,
+                        help="Opt into a schema-3 PDF locale with its paper, date and number formats")
+    parser.add_argument("--template-family", choices=ALL_TEMPLATE_FAMILY_IDS,
+                        help="Opt into a schema-3 PDF layout family (locale defaults to es-ES; "
+                             "cumulative-table is coherent-previous-v1's family and its default)")
+    parser.add_argument("--include-correction", action="store_true",
+                        help="Append a corrected PDF for the first case in a schema-3 run")
     parser.add_argument("--count", type=int, default=1000, help="Number of reports (default: 1000)")
     parser.add_argument("--output", type=Path, default=Path("analitiques/complete_synthetic"),
                         help="New or empty destination directory")
-    parser.add_argument("--data-dir", type=Path, default=_DATA_DIR,
-                        help="Directory containing generator dictionary inputs")
+    input_source = parser.add_mutually_exclusive_group()
+    input_source.add_argument("--data-dir", type=Path, default=_DATA_DIR,
+                              help="Directory containing generator dictionary inputs")
+    input_source.add_argument("--terminology-pack", type=Path, help="Verified compiled terminology pack directory")
     parser.add_argument("--workers", type=int, help="Parallel render processes. By default use up to 4, or 1 for images above 300 DPI.")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--dpi", type=int, default=300,
@@ -688,7 +458,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="Include historical heuristic numeric envelopes for synthetic stress testing")
     parser.add_argument("--simulated-reference-ranges", action="store_true",
                         help="Print and export explicitly simulated reference intervals and flags")
-    parser.add_argument("--name-style", choices=("routine-es", "catalog"), default="routine-es",
+    parser.add_argument("--name-style", choices=("routine-es", "catalog"),
                         help="Print short Spanish lab names for mapped codes (default), "
                              "or rotate same-code terminology labels with catalog")
     parser.add_argument("--format", choices=["pdf", "jpg", "both"], default="both")
@@ -698,12 +468,61 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="Five comma-separated degradation probabilities totaling 1")
     parser.add_argument("--min-loinc-coverage", type=int, default=0,
                         help="Required observations per eligible code; 0 reports coverage only")
-    parser.add_argument("--european", action=argparse.BooleanOptionalAction, default=True,
+    parser.add_argument("--european", action=argparse.BooleanOptionalAction,
                         help="Use a decimal comma when rendering numbers")
     for mode in ("sft", "dpo", "grpo"):
         parser.add_argument(f"--{mode}", action=argparse.BooleanOptionalAction,
                             help=f"Emit {mode.upper()} JSONL (default: enabled for JPEG output)")
     args = parser.parse_args(argv)
+    previous_scenario = args.schema_version == 3 and args.scenario == "coherent-previous-v1"
+    if (args.schema_version == 3 and args.scenario in ("coherent-routine-v1", "coherent-previous-v1")
+            and args.report_profile is None and args.template_family is None):
+        args.report_profile = "es-ES"  # the coherent scenarios are always printed through a locale profile
+    if args.report_profile is not None or args.template_family is not None:
+        if args.schema_version != 3:
+            parser.error("--report-profile and --template-family require --schema-version 3")
+        if args.name_style is not None or args.european is not None:
+            parser.error("--name-style and --european/--no-european conflict with an explicit report profile or template family")
+        args.report_profile = args.report_profile or "es-ES"
+        # The previous-result scenario prints through its own family; every other scenario keeps the old default.
+        args.template_family = args.template_family or ("cumulative-table" if previous_scenario else "sectioned-table")
+        args.european = get_report_profile(args.report_profile).decimal_separator == ","
+    args.name_style = args.name_style or "routine-es"
+    if args.european is None:
+        args.european = True
+    if args.schema_version == 3:
+        from scripts.lib.coherent_previous_v3 import FAMILY as PREVIOUS_FAMILY, SCENARIO as PREVIOUS_SCENARIO
+        from scripts.lib.coherent_reports_v3 import SCENARIO as COHERENT_SCENARIO
+        from scripts.lib.pdf_dataset_v3 import ABSENT_REPEAT_SCENARIO, check_case_namespace
+
+        if args.format != "pdf":
+            parser.error("--schema-version 3 requires --format pdf")
+        if args.scenario not in (None, ABSENT_REPEAT_SCENARIO, COHERENT_SCENARIO, PREVIOUS_SCENARIO):
+            parser.error(f"--scenario must be {ABSENT_REPEAT_SCENARIO}, {COHERENT_SCENARIO} or {PREVIOUS_SCENARIO}")
+        if args.scenario in (COHERENT_SCENARIO, PREVIOUS_SCENARIO) and args.include_correction:
+            parser.error(f"--scenario {args.scenario} cannot be combined with --include-correction")
+        if args.scenario == PREVIOUS_SCENARIO and args.template_family != PREVIOUS_FAMILY:
+            parser.error(f"--scenario {PREVIOUS_SCENARIO} requires --template-family {PREVIOUS_FAMILY}")
+        if args.template_family in EXTENDED_FAMILY_IDS and args.scenario != PREVIOUS_SCENARIO:
+            parser.error(f"--template-family {args.template_family} requires --scenario {PREVIOUS_SCENARIO}")
+        if args.scenario == ABSENT_REPEAT_SCENARIO:
+            if args.include_correction:
+                parser.error("--scenario glucose-absent-repeat-v1 cannot be combined with --include-correction")
+            if args.count > 2**52:
+                parser.error("--count leaves no room for two reports per case")
+        try:
+            check_case_namespace(args.case_namespace)
+        except ValueError as exc:
+            parser.error(str(exc))
+        if (args.data_dir != _DATA_DIR or args.terminology_pack is not None or args.include_heuristic_numerics
+                or args.simulated_reference_ranges or args.name_style != "routine-es"):
+            parser.error("Schema 3 uses a fixed synthetic PDF scenario without custom inputs or reference ranges")
+    elif args.case_namespace is not None:
+        parser.error("--case-namespace requires --schema-version 3")
+    if args.scenario is not None and args.schema_version != 3:
+        parser.error("--scenario requires --schema-version 3")
+    if args.include_correction and args.schema_version != 3:
+        parser.error("--include-correction requires --schema-version 3")
     if args.workers is None:
         available = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
         limit = 1 if args.format != "pdf" and args.dpi > 300 else 4
@@ -714,6 +533,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("--dpi must be between 72 and 600")
     if args.count > 2**53:
         parser.error("--count exceeds the number of distinct 53-bit report seeds")
+    if args.include_correction and args.count == 2**53:
+        parser.error("--count leaves no room for the corrected report")
     try:
         args.tiers = [float(x) for x in args.tiers.split(",")]
     except ValueError:
@@ -737,7 +558,12 @@ def main(argv: list[str] | None = None) -> int:
     output_dir = args.output.absolute()
     try:
         with staged_output(output_dir) as staged:
-            _generate(args, staged)
+            if args.schema_version == 3:
+                from scripts.lib.pdf_dataset_v3 import generate_pdf_run
+
+                generate_pdf_run(args, staged)
+            else:
+                _generate(args, staged)
         print(f"Saved dataset to {output_dir}")
     except (OSError, RuntimeError, ValueError, KeyError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

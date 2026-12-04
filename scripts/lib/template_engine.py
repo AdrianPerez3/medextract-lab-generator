@@ -101,6 +101,22 @@ def _cols_6() -> list[dict]:
     ]
 
 
+# Unprofiled headings of named-column families. Profiled reports print each column's resolved title instead.
+_NAMED_COLUMN_NAMES = {
+    "test_name": "Prueba", "value": "Resultado", "previous_value": "Anterior", "unit": "Unid.",
+    "reference_range": "Val. Ref.", "flag": "Flag",
+}
+
+
+def _cols_named(columns) -> list[dict]:
+    """Template columns of a named-column layout family, from its registry entries (field, width_pct, align)."""
+    return [
+        {"name": _NAMED_COLUMN_NAMES[column["field"]], "field": column["field"],
+         "width_pct": column["width_pct"], "align": column["align"]}
+        for column in columns
+    ]
+
+
 _COLUMN_FACTORIES: dict[int, Any] = {
     3: _cols_3,
     4: _cols_4,

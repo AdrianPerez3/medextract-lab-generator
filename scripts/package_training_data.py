@@ -430,6 +430,21 @@ def package_dataset(dataset_dir: Path, output_dir: Path | None, train_pct: float
 # ---------------------------------------------------------------------------
 
 
+def _refuse_multi_dataset_plan(assignment: Path) -> None:
+    """Refuse a schema-2 split plan, which spans several datasets, before any output is written.
+
+    Only a regular file is read here; the v3 packager reports other split inputs itself.
+    """
+    if not assignment.is_file():
+        return
+    try:
+        plan = json.loads(assignment.read_bytes())
+    except ValueError:
+        return
+    if isinstance(plan, dict) and plan.get("split_assignment_schema_version") == 2:
+        raise ValueError("Packaging supports single-dataset split plans only")
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
@@ -449,9 +464,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--split",
         type=str,
-        default="80,10,10",
-        help="Comma-separated train,val,test percentages (default: 80,10,10)",
+        help="Legacy train,val,test percentages (default: 80,10,10)",
     )
+    parser.add_argument("--evaluation-splits", type=Path,
+                        help="Frozen schema-v3 evaluation_splits.json with its sibling split_receipt.json")
+    parser.add_argument("--task", choices=("extraction", "normalization"),
+                        help="V3 answer task (default: extraction)")
     parser.add_argument(
         "--output",
         type=str,
@@ -461,8 +479,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--seed",
         type=int,
-        default=42,
-        help="Random seed for deterministic shuffling (default: 42)",
+        help="Legacy shuffle seed (default: 42)",
     )
     return parser.parse_args(argv)
 
@@ -476,9 +493,28 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: Dataset directory not found: {dataset}")
         return 1
 
+    output_dir = Path(args.output) if args.output else None
+    if args.evaluation_splits is not None:
+        try:
+            if args.split is not None or args.seed is not None:
+                raise ValueError("The frozen v3 assignment supplies the split and seed")
+            _refuse_multi_dataset_plan(args.evaluation_splits)
+            if not __package__:
+                sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+            from scripts.lib.training_package_v3 import package_v3
+
+            package_v3(dataset, args.evaluation_splits, output_dir, task=args.task or "extraction")
+        except (ValueError, OSError, KeyError, TypeError, IndexError, RuntimeError, ImportError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        return 0
+    if args.task is not None:
+        print("ERROR: --task requires --evaluation-splits", file=sys.stderr)
+        return 1
+
     # Parse split ratios
     try:
-        parts = [float(x.strip()) for x in args.split.split(",")]
+        parts = [float(x.strip()) for x in (args.split if args.split is not None else "80,10,10").split(",")]
     except ValueError:
         print(f"ERROR: Invalid --split format: {args.split!r}. Expected: 80,10,10")
         return 1
@@ -498,10 +534,8 @@ def main(argv: list[str] | None = None) -> int:
         print("ERROR: Split percentages must be non-negative")
         return 1
 
-    output_dir = Path(args.output) if args.output else None
-
     try:
-        package_dataset(dataset, output_dir, train_pct, val_pct, args.seed)
+        package_dataset(dataset, output_dir, train_pct, val_pct, args.seed if args.seed is not None else 42)
     except (ValueError, OSError, KeyError, TypeError, IndexError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

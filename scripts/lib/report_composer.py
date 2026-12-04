@@ -20,7 +20,7 @@ import random
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 
 from .template_engine import SYNTHETIC_LABS
@@ -32,6 +32,8 @@ from .terminology import CATALOG_PATH, POLICY_PATH, ROUTINE_ES_NAMES_PATH, load_
 from .synonym_engine import SynonymEngine, SynonymSelection
 from .value_generator import ValueGenerator
 
+if TYPE_CHECKING:
+    from .input_pack import ResolvedInputPack
 
 # ---------------------------------------------------------------------------
 # Region weights
@@ -160,6 +162,11 @@ _VETERINARY_KEYWORDS = frozenset({
     'transmissible gastroenteritis', 'panleucopenia',
 })
 
+
+def is_veterinary_record(metadata: dict) -> bool:
+    text = f"{metadata.get('COMPONENT', '')} {metadata.get('LONG_COMMON_NAME', '')}".lower()
+    return any(word in text for word in _VETERINARY_KEYWORDS)
+
 # Map profile recommended panel IDs to enriched panels
 _PROFILE_PANEL_MAP: dict[str, list[str]] = {
     "58410-2": ["hemograma_completo"],
@@ -196,6 +203,8 @@ class ReportTest:
     flag: str | None
     panel_name: str
     is_numeric: bool
+    previous_value: str | None = None
+    """The earlier visit's printed literal, shown only by a layout with a previous column."""
 
 
 @dataclass
@@ -248,7 +257,8 @@ class ReportComposer:
     coverage guarantees.
     """
 
-    def __init__(self, data_dir: str, *, include_heuristic_numerics: bool = True, name_style: str = "catalog") -> None:
+    def __init__(self, data_dir: str, *, include_heuristic_numerics: bool = True, name_style: str = "catalog",
+                 strict_input_ranges: bool = False, input_pack: ResolvedInputPack | None = None) -> None:
         """Load all data files and initialize engines.
 
         Args:
@@ -257,24 +267,33 @@ class ReportComposer:
         """
         self._data_dir = Path(data_dir)
 
-        # Load core data files
-        ranges_path = str(self._data_dir / "reference_ranges.json")
-        metadata_path = str(self._data_dir / "loinc_metadata.json")
-
-        # Initialize ValueGenerator
-        self._vg = ValueGenerator(ranges_path, metadata_path, include_heuristic_numerics=include_heuristic_numerics)
+        self.input_paths: dict[str, Path] = {}
+        if input_pack is None:
+            ranges_path = self._data_dir / "reference_ranges.json"
+            metadata_path = self._data_dir / "loinc_metadata.json"
+            panel_path = self._data_dir / "panel_definitions.json"
+            self._vg = ValueGenerator(str(ranges_path), str(metadata_path),
+                                      include_heuristic_numerics=include_heuristic_numerics,
+                                      strict_input_ranges=strict_input_ranges)
+            with panel_path.open(encoding="utf-8") as stream:
+                raw_panels = json.load(stream)["panels"]
+            with metadata_path.open(encoding="utf-8") as stream:
+                self._metadata = json.load(stream)
+            self._pack_terms = None
+            self._pack_policy = None
+            self.input_paths.update(reference_ranges=ranges_path, loinc_metadata=metadata_path,
+                                    panel_definitions=panel_path, loinc_2_82=CATALOG_PATH, simulation_policy=POLICY_PATH)
+        else:
+            self._vg = input_pack.values
+            self._metadata = input_pack.metadata
+            self._pack_terms = input_pack.terms
+            self._pack_policy = input_pack.simulation_policy
+            raw_panels = input_pack.panels
 
         # Initialize CorrelationEngine (uses built-in profiles)
         self._ce = CorrelationEngine(self._vg)
 
-        self._se = SynonymEngine()
-        self.input_paths = {
-            "reference_ranges": Path(ranges_path),
-            "loinc_metadata": Path(metadata_path),
-            "panel_definitions": self._data_dir / "panel_definitions.json",
-            "loinc_2_82": CATALOG_PATH,
-            "simulation_policy": POLICY_PATH,
-        }
+        self._se = SynonymEngine(terms=self._pack_terms, policy=self._pack_policy)
 
         if name_style not in ("catalog", "routine-es"):
             raise ValueError(f"Unknown test name style: {name_style}")
@@ -284,16 +303,9 @@ class ReportComposer:
                 self.print_names = json.load(stream)
             self.input_paths["routine_es_names"] = ROUTINE_ES_NAMES_PATH
 
-        # Load panel definitions
-        with open(self._data_dir / "panel_definitions.json") as f:
-            raw_panels = json.load(f)["panels"]
         self._panel_defs: dict[str, dict[str, Any]] = {}
         for p in raw_panels:
             self._panel_defs[p["id"]] = p
-
-        # Components and names supply the veterinary filter and fallback panel labels.
-        with open(metadata_path, encoding="utf-8") as f:
-            self._metadata: dict[str, dict] = json.load(f)
 
         # Build the set of all LOINCs known to the value generator
         self.eligible_loincs = frozenset(code for code in self._vg.loinc_codes if not self._is_veterinary(code))
@@ -343,13 +355,18 @@ class ReportComposer:
         """Catalog names allowed in normalized annotations for this code."""
         if code not in self.eligible_loincs:
             raise KeyError(code)
-        return frozenset(s for labels in simulation_names(code, load_terms()[code]).values() for s in labels)
+        terms = load_terms() if self._pack_terms is None else self._pack_terms
+        names = simulation_names(code, terms[code], policy=self._pack_policy)
+        return frozenset(label for labels in names.values() for label in labels)
 
     def allowed_units(self, code: str) -> frozenset[str]:
         """Exact units emitted for the admitted scale and synthetic bounds."""
         if code not in self.eligible_loincs:
             raise KeyError(code)
         return frozenset((self._vg.get_unit(code),))
+
+    def check_reported_value(self, code: str, literal: str, *, european: bool = False) -> None:
+        self._vg.check_reported_value(code, literal, european=european)
 
     @property
     def profiles(self) -> list[PathologicalProfile]:
@@ -371,11 +388,7 @@ class ReportComposer:
         Checks the COMPONENT and LONG_COMMON_NAME fields in metadata for
         veterinary keywords (avian, bovine, porcine, etc.).
         """
-        meta = self._metadata.get(loinc, {})
-        component = meta.get("COMPONENT", "").lower()
-        long_name = meta.get("LONG_COMMON_NAME", "").lower()
-        text = f"{component} {long_name}"
-        return any(kw in text for kw in _VETERINARY_KEYWORDS)
+        return is_veterinary_record(self._metadata.get(loinc, {}))
 
     # ------------------------------------------------------------------
     # Region selection
@@ -730,6 +743,9 @@ class ReportComposer:
 
         for loinc, gv in values.items():
             panel_name = loinc_to_panel.get(loinc, "Otros")
+            if self._vg.strict_input_ranges and gv.is_numeric:
+                self.check_reported_value(loinc, str(gv.value))
+                self.check_reported_value(loinc, gv.value_formatted, european=european_format)
 
             # Keep the catalog draw in both modes. It supplies the normalized name
             # and preserves seeded results, layouts and demographics across styles.
