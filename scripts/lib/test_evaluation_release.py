@@ -654,8 +654,10 @@ def test_release_receipt_git_never_looks_above_its_own_directory(tmp_path, relea
     assert not marker.exists()
     # The fixture is armed: without the ceiling, plain git status uses the enclosing repository and its filter.
     environment = {key: value for key, value in os.environ.items() if not key.upper().startswith("GIT_")}
+    # A runner's system LFS process filter would take precedence over the fixture's clean filter.
+    environment.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=user_config)
     subprocess.run(["git", "-C", str(source), "status", "--porcelain"], env=environment, capture_output=True,
-                   timeout=60)
+                   check=True, timeout=60)
     assert marker.exists()
 
 

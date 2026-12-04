@@ -379,7 +379,8 @@ def test_bundled_panel_names_avoid_accented_capitals_the_renderer_cannot_fit():
 
 def _rehash(pack):
     """Restate SHA256SUMS for edited members, in the pack's own LF format on every platform."""
-    manifest = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in sorted(pack.iterdir())
+    members = sorted(pack.iterdir(), key=lambda path: path.name)
+    manifest = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in members
                        if p.name != "SHA256SUMS")
     (pack / "SHA256SUMS").write_bytes(manifest.encode("ascii"))
 

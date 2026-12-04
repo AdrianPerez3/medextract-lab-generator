@@ -30,7 +30,11 @@ def test_cohort_cli_is_identical_across_worker_counts(tmp_path):
     assert (one / "observations.jsonl").read_bytes() == (two / "observations.jsonl").read_bytes()
     first, second = (json.loads((path / "receipt.json").read_text()) for path in (one, two))
     assert {k: v for k, v in first.items() if k != "runtime"} == {k: v for k, v in second.items() if k != "runtime"}
-    assert first["runtime"]["processes"] == 1 and second["runtime"]["processes"] > 1
+    assert first["runtime"]["workers"] == first["runtime"]["processes"] == 1
+    parallel = second["runtime"]
+    assert parallel["workers"] == 2 and parallel["tasks"] > 1
+    # One process can finish every task before the other starts.
+    assert 1 <= parallel["processes"] <= parallel["workers"]
 
 
 def test_cohort_cli_refuses_an_existing_output_and_bad_settings(tmp_path, capsys):
