@@ -169,3 +169,19 @@ jobs:
               sys.exit('The receipt does not show symlinks available with no test skipped for lack of '
                        'symlink privilege, so it does not qualify the Windows runner')
           " "${{ runner.temp }}/gate receipt/platform_receipt.json"
+
+  # Retain the protected branch's required check and make it cover all three platform gates.
+  test:
+    if: ${{ always() }}
+    needs: [linux, macos, windows]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require all platform gates to pass
+        env:
+          LINUX_RESULT: ${{ needs.linux.result }}
+          MACOS_RESULT: ${{ needs.macos.result }}
+          WINDOWS_RESULT: ${{ needs.windows.result }}
+        run: |
+          printf 'Ubuntu: %s\nmacOS: %s\nWindows: %s\n' "$LINUX_RESULT" "$MACOS_RESULT" "$WINDOWS_RESULT"
+          test "$LINUX_RESULT" = success && test "$MACOS_RESULT" = success && test "$WINDOWS_RESULT" = success
