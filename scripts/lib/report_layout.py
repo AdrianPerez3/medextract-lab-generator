@@ -384,8 +384,14 @@ def paginate(spec: RenderSpec) -> tuple[PageLayout, ...]:
             y = table_rule - spec.row_height
         section = None
         if heading:
-            section = SectionLayout(y, (
-                spec.left, height - (y + max(spec.section_ascent, spec.above_baseline)), spec.right,
+            above_section = max(spec.section_ascent, spec.above_baseline)
+            section_baseline = y
+            if rows and above_section > spec.above_baseline:
+                # The heading's taller bold ascent must fit below the preceding row's exact bottom edge.
+                section_baseline -= above_section - spec.above_baseline
+                above_section = spec.above_baseline
+            section = SectionLayout(section_baseline, (
+                spec.left, height - (y + above_section), spec.right,
                 height - ((y - heading) + spec.above_baseline),
             ), row.section_lines)
             y -= heading

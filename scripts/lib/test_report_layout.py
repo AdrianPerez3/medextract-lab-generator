@@ -70,6 +70,22 @@ def test_wrapped_heading_is_painted_with_its_rows_within_each_page(
         assert seen_indices == list(range(38))
 
 
+def test_heading_fits_between_adjacent_result_rows_with_compact_spacing(tmp_path):
+    report = _fixture("Primer panel", count=1)
+    report.panels.extend(_fixture("Segundo panel", count=1).panels)
+    coordinates, headings = [], []
+    path = tmp_path / "compact.pdf"
+    assert render_simple_pdf(report, {
+        "columns": _cols_5(), "font_config": {"family": "Times-Roman", "body_size": 10},
+        "row_height_factor": 1.0,
+    }, path, coordinate_pages=coordinates, heading_pages=headings) == 1
+
+    previous, current = coordinates[0]["rows"]
+    _, (index, box) = headings[0]["headings"]
+    assert index == current["result_index"]
+    assert previous["bbox"][3] <= box[1] < box[3] <= current["bbox"][1]
+
+
 def test_pagination_rejects_heading_and_row_taller_than_a_continuation_page():
     report = _fixture("Campo de sección sintético " * 700, count=1)
     spec = measure_report(report, {"columns": _cols_3()})
